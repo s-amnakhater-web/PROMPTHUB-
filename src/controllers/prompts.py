@@ -6,6 +6,7 @@ from flask import (
 from controllers.auth import login_required
 from models.database import get_db
 from repositories.prompt_repository import PromptRepository
+from repositories.community_repository import CommunityRepository
 from models.variables import (
     extract_variables, save_variables, get_variables
 )
@@ -419,16 +420,7 @@ def rate_prompt(prompt_id):
     if score not in range(1, 6):
         abort(400)
 
-    db = get_db()
-
-    with db:
-
-        db.execute("""
-            INSERT INTO ratings(user_id, prompt_id, score)
-            VALUES (?, ?, ?)
-            ON CONFLICT(user_id, prompt_id)
-            DO UPDATE SET score = excluded.score
-        """, (session["user_id"], prompt_id, score))
+    CommunityRepository.rate(session["user_id"], prompt_id, score)
 
     flash("Rating saved.")
 
@@ -443,16 +435,9 @@ def bookmark_prompt(prompt_id):
 
     get_prompt(prompt_id)
 
-    db = get_db()
+    count = CommunityRepository.bookmark(session["user_id"], prompt_id)
 
-    with db:
-
-        cursor = db.execute("""
-            INSERT OR IGNORE INTO bookmarks(user_id, prompt_id)
-            VALUES (?, ?)
-        """, (session["user_id"], prompt_id))
-
-    flash("Bookmark saved." if cursor.rowcount
+    flash("Bookmark saved." if count
           else "Already bookmarked.")
 
     return redirect(f"/workbench/{prompt_id}")
@@ -472,11 +457,7 @@ def report_prompt(prompt_id):
 
     reason = request.form.get("reason", "").strip()
 
-    existing = db.execute("""
-        SELECT id FROM reports
-        WHERE user_id = ? AND prompt_id = ?
-        AND status = 'pending'
-    """, (uid, prompt_id)).fetchone()
+    existing = CommunityRepository.find_pending_report(uid, prompt_id)
 
     if not reason or len(reason) > 500:
 
@@ -488,12 +469,7 @@ def report_prompt(prompt_id):
 
     else:
 
-        with db:
-
-            db.execute("""
-                INSERT INTO reports(user_id, prompt_id, reason)
-                VALUES (?, ?, ?)
-            """, (uid, prompt_id, reason))
+        CommunityRepository.create_report(uid, prompt_id, reason)
 
         flash("Report submitted.")
 
@@ -632,16 +608,9 @@ def collection_item():
 @login_required
 def remove_bookmark(bookmark_id):
 
-    db = get_db()
+    count = CommunityRepository.remove_bookmark(bookmark_id, session["user_id"])
 
-    with db:
-
-        cursor = db.execute("""
-            DELETE FROM bookmarks
-            WHERE id = ? AND user_id = ?
-        """, (bookmark_id, session["user_id"]))
-
-    if not cursor.rowcount:
+    if not count:
         abort(404)
 
     flash("Bookmark removed.")
@@ -681,14 +650,7 @@ def admin_reports():
     if not is_admin():
         abort(403)
 
-    reports = get_db().execute("""
-        SELECT r.*, p.title, p.body, p.is_hidden,
-               u.name AS reporter_name
-        FROM reports r
-        JOIN prompts p ON p.id = r.prompt_id
-        JOIN users u ON u.id = r.user_id
-        ORDER BY r.id DESC
-    """).fetchall()
+    reports = CommunityRepository.get_reports()
 
     return render_template(
         "admin.html",
