@@ -1,3 +1,4 @@
+from patterns.sorting import SortContext, get_sort_strategy
 from models.database import get_db
 
 
@@ -104,12 +105,7 @@ class PromptRepository:
     def search(q, category, tag, sort):
         db = get_db()
 
-        orders = {
-            "newest": "p.id DESC",
-            "oldest": "p.id ASC",
-            "title": "p.title COLLATE NOCASE ASC",
-            "highest": "average_rating DESC, p.id DESC"
-        }
+        context = SortContext(get_sort_strategy(sort))
 
         sql = """
             SELECT p.*, c.name AS category_name,
@@ -162,7 +158,7 @@ class PromptRepository:
 
             params.append(tag)
 
-        sql += " GROUP BY p.id ORDER BY " + orders.get(sort, "p.id DESC")
+        sql += " GROUP BY p.id ORDER BY " + context.order_by()
 
         rows = db.execute(sql, params).fetchall()
 
