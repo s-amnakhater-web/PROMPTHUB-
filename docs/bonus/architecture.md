@@ -1,91 +1,83 @@
-# PromptHub - Software Architecture and Design Patterns
+# PromptHub - Refactored Software Architecture
 
-## 1. Software Architecture
+## 1. Layered Architecture
 
-PromptHub follows a layered architecture that separates
-presentation, application logic, and database operations.
+PromptHub separates presentation, application logic,
+data access and database responsibilities.
 
-### Presentation Layer
-- HTML and Jinja2 templates
-- CSS styling
-- JavaScript for client-side interactions
+- Presentation: HTML, CSS, JavaScript and Jinja templates.
+- Application: Flask controllers and authentication.
+- Data access: Dedicated repository classes.
+- Database: SQLite.
 
-### Application Layer
-- Flask application
-- Authentication controller
-- Prompt controller
-- Request handling and validation
-- Authorization and access control
+## 2. Flask Blueprints
 
-### Data Access Layer
+Authentication and prompt-related routes are organized
+using separate Flask Blueprints.
+
+This improves modularity and maintainability.
+
+## 3. Application Factory Pattern
+
+The create_app(config_name) function creates configurable
+Flask application instances.
+
+Three environments are supported:
+
+- Development
+- Testing
+- Production
+
+Testing uses a separate database to protect application data.
+
+Trade-off: Additional configuration files are required,
+but application initialization becomes more flexible.
+
+## 4. Repository Pattern
+
+Database operations are organized into dedicated repositories:
+
 - UserRepository
 - PromptRepository
 - CommunityRepository
 - CollectionRepository
 - VersionRepository
 
-### Database Layer
-- SQLite database
-- Relational database schema
-- Foreign key constraints
-- Transaction management
+This reduces coupling between controllers and SQL operations.
 
-## 2. Design Patterns
+Trade-off: More classes are introduced, but database
+operations become easier to maintain and test.
 
-### 2.1 Application Factory Pattern
+## 5. Strategy Pattern
 
-The create_app() function in src/app.py centralizes
-application creation and configuration.
+PromptHub supports interchangeable sorting strategies:
 
-Benefits:
-- Improved maintainability
-- Configurable application instances
-- Easier test configuration
-- Separation of initialization logic
+- NewestStrategy
+- OldestStrategy
+- TitleStrategy
+- HighestRatedStrategy
 
-### 2.2 Repository Pattern
+SortContext delegates sorting behavior to the selected strategy.
 
-Repository classes encapsulate database operations
-and reduce the dependency of controllers on SQL queries.
+Trade-off: Additional classes are required, but new sorting
+options can be introduced without rewriting the search logic.
 
-Benefits:
-- Separation of concerns
-- Reusable database operations
-- Improved maintainability
-- Easier modification of data access logic
+## 6. Adapter Pattern
 
-### 2.3 Decorator Pattern
+WerkzeugPasswordAdapter implements the PasswordService interface.
 
-The login_required decorator provides reusable
-authentication checks for protected routes.
+The authentication controller uses this interface for
+password hashing and verification.
 
-Benefits:
-- Reduced code duplication
-- Centralized authentication checks
-- Consistent access control
+Trade-off: An additional abstraction layer is introduced,
+but authentication is less dependent on a specific library.
 
-## 3. Modular Organization
+## 7. Automated Verification
 
-Flask Blueprints separate authentication routes
-from prompt and community routes.
+The project includes 16 unit tests and 9 integration tests.
 
-This improves code organization and allows
-individual application modules to be maintained
-more easily.
+GitHub Actions is configured to execute pytest with pytest-cov
+and enforce a minimum coverage threshold of 80% across
+controllers and repositories.
 
-## 4. Architecture Improvements
-
-The original implementation contained database
-operations directly inside controller functions.
-
-The revised implementation introduces repositories
-to encapsulate major database operations.
-
-The refactoring aims to improve modularity,
-maintainability, and separation of responsibilities.
-
-## 5. Verification Status
-
-Architecture changes have been implemented.
-Final integration testing and coverage measurement
-will be performed during the final verification stage.
+Actual test results and coverage are pending final verification.
