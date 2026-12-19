@@ -1,10 +1,10 @@
 from getpass import getpass
 from werkzeug.security import generate_password_hash
 
-from app import app
+from wsgi import app
 from models.database import get_db
 from models.variables import extract_variables
-from controllers.prompts import save_tags
+from repositories.prompt_repository import PromptRepository
 
 
 samples = [
@@ -119,7 +119,7 @@ def seed():
 
             prompt_id = prompt.lastrowid
 
-            save_tags(db, prompt_id, tags)
+            PromptRepository.save_tags(db, prompt_id, tags)
 
             for name in extract_variables(body):
 
