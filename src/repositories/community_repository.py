@@ -67,3 +67,61 @@ class CommunityRepository:
             JOIN users u ON u.id = r.user_id
             ORDER BY r.id DESC
         """).fetchall()
+
+
+    @staticmethod
+    def get_bookmarks(uid):
+        db = get_db()
+        bookmarks = db.execute("""
+            SELECT b.id AS bookmark_id,
+                   p.id AS prompt_id, p.title, p.body
+            FROM bookmarks b
+            JOIN prompts p ON p.id = b.prompt_id
+            WHERE b.user_id = ?
+            AND p.status = 'published'
+            AND p.is_hidden = 0
+        """, (uid,)).fetchall()
+        return bookmarks
+
+
+    @staticmethod
+    def get_collection_items(uid):
+        db = get_db()
+        items = db.execute("""
+            SELECT ci.collection_id, ci.bookmark_id,
+                   p.id AS prompt_id, p.title
+            FROM collection_items ci
+            JOIN collections c ON c.id = ci.collection_id
+            JOIN bookmarks b ON b.id = ci.bookmark_id
+            JOIN prompts p ON p.id = b.prompt_id
+            WHERE c.user_id = ? AND b.user_id = ?
+            AND p.status = 'published'
+            AND p.is_hidden = 0
+        """, (uid, uid)).fetchall()
+        return items
+
+
+    @staticmethod
+    def moderate(report_id, moderator_id, action, status):
+        db = get_db()
+        with db:
+
+            cursor = db.execute("""
+                UPDATE reports
+                SET status = ?, moderator_id = ?,
+                    reviewed_at = CURRENT_TIMESTAMP
+                WHERE id = ? AND status = 'pending'
+            """, (status, moderator_id, report_id))
+
+            if not cursor.rowcount:
+                return False
+
+            if action == "hide":
+
+                db.execute("""
+                    UPDATE prompts SET is_hidden = 1
+                    WHERE id = (
+                        SELECT prompt_id FROM reports WHERE id = ?
+                    )
+                """, (report_id,))
+        return True

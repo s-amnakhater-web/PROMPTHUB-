@@ -28,3 +28,28 @@ class UserRepository:
             )
 
         return cursor.lastrowid
+
+    @staticmethod
+    def find_profile(user_id):
+        return get_db().execute("""
+            SELECT id, name, email, biography, role
+            FROM users WHERE id = ?
+        """, (user_id,)).fetchone()
+
+    @staticmethod
+    def update_profile(user_id, name, biography):
+        db = get_db()
+
+        with db:
+            db.execute("""
+                UPDATE users SET name = ?, biography = ?
+                WHERE id = ?
+            """, (name, biography, user_id))
+
+    @staticmethod
+    def is_admin(user_id):
+        user = get_db().execute("""
+            SELECT role FROM users WHERE id = ?
+        """, (user_id,)).fetchone()
+
+        return bool(user and user["role"] == "admin")

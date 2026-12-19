@@ -6,6 +6,7 @@ from flask import (
 from controllers.auth import login_required
 from models.database import get_db
 from repositories.prompt_repository import PromptRepository
+from repositories.user_repository import UserRepository
 from repositories.community_repository import CommunityRepository
 from repositories.collection_repository import CollectionRepository
 from models.variables import (
@@ -41,13 +42,7 @@ def get_prompt(prompt_id, owner=False):
 
 
 def is_admin():
-
-    user = get_db().execute(
-        "SELECT role FROM users WHERE id = ?",
-        (session.get("user_id"),)
-    ).fetchone()
-
-    return bool(user and user["role"] == "admin")
+    return UserRepository.is_admin(session.get("user_id"))
 
 
 @prompts.app_context_processor
@@ -58,28 +53,7 @@ def permissions():
 # Tags
 
 def save_tags(db, prompt_id, text):
-
-    db.execute(
-        "DELETE FROM prompt_tags WHERE prompt_id = ?",
-        (prompt_id,)
-    )
-
-    tags = {
-        t.strip().lower()
-        for t in text.split(",") if t.strip()
-    }
-
-    for tag in tags:
-
-        db.execute(
-            "INSERT OR IGNORE INTO tags(name) VALUES (?)",
-            (tag,)
-        )
-
-        db.execute("""
-            INSERT OR IGNORE INTO prompt_tags(prompt_id, tag_id)
-            SELECT ?, id FROM tags WHERE name = ?
-        """, (prompt_id, tag))
+    PromptRepository.save_tags(db, prompt_id, text)
 
 
 def get_tags(prompt_id):
@@ -95,10 +69,7 @@ def profile():
     db = get_db()
     uid = session["user_id"]
 
-    user = db.execute("""
-        SELECT id, name, email, biography, role
-        FROM users WHERE id = ?
-    """, (uid,)).fetchone()
+    user = UserRepository.find_profile(uid)
 
     if not user:
         abort(404)
@@ -110,11 +81,7 @@ def profile():
 
         if name and len(name) <= 100 and len(bio) <= 500:
 
-            with db:
-                db.execute("""
-                    UPDATE users SET name = ?, biography = ?
-                    WHERE id = ?
-                """, (name, bio, uid))
+            UserRepository.update_profile(uid, name, bio)
 
             session["user_name"] = name
 
@@ -188,10 +155,7 @@ def editor(prompt_id=None):
         except ValueError:
             error = "Invalid variable. Use {{topic}}."
 
-        valid = db.execute(
-            "SELECT id FROM categories WHERE id = ?",
-            (category,)
-        ).fetchone()
+        valid = PromptRepository.category_exists(category)
 
         if error:
             flash(error)
@@ -265,76 +229,7 @@ def library():
     tag = request.args.get("tag", "").strip().lower()
     sort = request.args.get("sort", "newest")
 
-    orders = {
-        "newest": "p.id DESC",
-        "oldest": "p.id ASC",
-        "title": "p.title COLLATE NOCASE ASC",
-        "highest": "average_rating DESC, p.id DESC"
-    }
-
-    sql = """
-        SELECT p.*, c.name AS category_name,
-               u.name AS author_name,
-               ROUND(AVG(r.score), 1) AS average_rating,
-               COUNT(r.id) AS rating_count,
-
-               (SELECT GROUP_CONCAT(t.name, ', ')
-                FROM tags t
-                JOIN prompt_tags pt ON t.id = pt.tag_id
-                WHERE pt.prompt_id = p.id) AS tags
-
-        FROM prompts p
-
-        JOIN categories c ON c.id = p.category_id
-        JOIN users u ON u.id = p.owner_id
-        LEFT JOIN ratings r ON r.prompt_id = p.id
-
-        WHERE p.status = 'published'
-        AND p.is_hidden = 0
-
-        AND (
-            p.title LIKE ? OR p.body LIKE ?
-            OR EXISTS (
-                SELECT 1 FROM prompt_tags pt
-                JOIN tags t ON t.id = pt.tag_id
-                WHERE pt.prompt_id = p.id
-                AND t.name LIKE ?
-            )
-        )
-    """
-
-    params = [f"%{q}%"] * 3
-
-    if category is not None:
-
-        sql += " AND p.category_id = ?"
-        params.append(category)
-
-    if tag:
-
-        sql += """
-            AND EXISTS (
-                SELECT 1 FROM prompt_tags pt
-                JOIN tags t ON t.id = pt.tag_id
-                WHERE pt.prompt_id = p.id
-                AND t.name = ?
-            )
-        """
-
-        params.append(tag)
-
-    sql += " GROUP BY p.id ORDER BY " + orders.get(sort, "p.id DESC")
-
-    rows = db.execute(sql, params).fetchall()
-
-    tags = db.execute("""
-        SELECT DISTINCT t.name FROM tags t
-        JOIN prompt_tags pt ON pt.tag_id = t.id
-        JOIN prompts p ON p.id = pt.prompt_id
-        WHERE p.status = 'published'
-        AND p.is_hidden = 0
-        ORDER BY t.name
-    """).fetchall()
+    rows, tags = PromptRepository.search(q, category, tag, sort)
 
     return render_template(
         "home.html",
@@ -352,31 +247,7 @@ def library():
 
 def get_visible_prompt(prompt_id):
 
-    row = get_db().execute("""
-        SELECT p.*, u.name AS author_name,
-               c.name AS category_name,
-               ROUND(AVG(r.score), 1) AS average_rating,
-               COUNT(r.id) AS rating_count
-
-        FROM prompts p
-
-        JOIN users u ON u.id = p.owner_id
-        JOIN categories c ON c.id = p.category_id
-        LEFT JOIN ratings r ON r.prompt_id = p.id
-
-        WHERE p.id = ?
-        AND p.is_hidden = 0
-
-        AND (
-            p.status = 'published'
-            OR (
-                p.status = 'draft'
-                AND p.owner_id = ?
-            )
-        )
-
-        GROUP BY p.id
-    """, (prompt_id, session.get("user_id"))).fetchone()
+    row = PromptRepository.find_visible(prompt_id, session.get("user_id"))
 
     if not row:
         abort(404)
@@ -486,29 +357,11 @@ def bookmarks_page():
     db = get_db()
     uid = session["user_id"]
 
-    bookmarks = db.execute("""
-        SELECT b.id AS bookmark_id,
-               p.id AS prompt_id, p.title, p.body
-        FROM bookmarks b
-        JOIN prompts p ON p.id = b.prompt_id
-        WHERE b.user_id = ?
-        AND p.status = 'published'
-        AND p.is_hidden = 0
-    """, (uid,)).fetchall()
+    bookmarks = CommunityRepository.get_bookmarks(uid)
 
     collections = CollectionRepository.find_by_user(uid)
 
-    items = db.execute("""
-        SELECT ci.collection_id, ci.bookmark_id,
-               p.id AS prompt_id, p.title
-        FROM collection_items ci
-        JOIN collections c ON c.id = ci.collection_id
-        JOIN bookmarks b ON b.id = ci.bookmark_id
-        JOIN prompts p ON p.id = b.prompt_id
-        WHERE c.user_id = ? AND b.user_id = ?
-        AND p.status = 'published'
-        AND p.is_hidden = 0
-    """, (uid, uid)).fetchall()
+    items = CommunityRepository.get_collection_items(uid)
 
     return render_template(
         "bookmarks.html",
@@ -653,26 +506,10 @@ def moderate_report(report_id):
 
     status = "resolved" if action == "hide" else "dismissed"
 
-    with db:
-
-        cursor = db.execute("""
-            UPDATE reports
-            SET status = ?, moderator_id = ?,
-                reviewed_at = CURRENT_TIMESTAMP
-            WHERE id = ? AND status = 'pending'
-        """, (status, session["user_id"], report_id))
-
-        if not cursor.rowcount:
-            abort(404)
-
-        if action == "hide":
-
-            db.execute("""
-                UPDATE prompts SET is_hidden = 1
-                WHERE id = (
-                    SELECT prompt_id FROM reports WHERE id = ?
-                )
-            """, (report_id,))
+    if not CommunityRepository.moderate(
+        report_id, session["user_id"], action, status
+    ):
+        abort(404)
 
     flash("Report reviewed.")
 
