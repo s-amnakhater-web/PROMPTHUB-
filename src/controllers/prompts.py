@@ -7,6 +7,7 @@ from controllers.auth import login_required
 from models.database import get_db
 from repositories.prompt_repository import PromptRepository
 from repositories.community_repository import CommunityRepository
+from repositories.collection_repository import CollectionRepository
 from models.variables import (
     extract_variables, save_variables, get_variables
 )
@@ -495,10 +496,7 @@ def bookmarks_page():
         AND p.is_hidden = 0
     """, (uid,)).fetchall()
 
-    collections = db.execute(
-        "SELECT * FROM collections WHERE user_id = ?",
-        (uid,)
-    ).fetchall()
+    collections = CollectionRepository.find_by_user(uid)
 
     items = db.execute("""
         SELECT ci.collection_id, ci.bookmark_id,
@@ -537,15 +535,11 @@ def create_collection():
 
     else:
 
-        with db:
+        count = CollectionRepository.create(
+            session["user_id"], name, description
+        )
 
-            cursor = db.execute("""
-                INSERT OR IGNORE INTO collections
-                (user_id, name, description)
-                VALUES (?, ?, ?)
-            """, (session["user_id"], name, description))
-
-        flash("Collection created." if cursor.rowcount
+        flash("Collection created." if count
               else "Collection already exists.")
 
     return redirect("/bookmarks")
@@ -564,12 +558,7 @@ def collection_item():
     cid = request.form.get("collection_id", type=int)
     bid = request.form.get("bookmark_id", type=int)
 
-    valid = db.execute("""
-        SELECT b.prompt_id
-        FROM collections c
-        JOIN bookmarks b ON b.user_id = c.user_id
-        WHERE c.id = ? AND b.id = ? AND c.user_id = ?
-    """, (cid, bid, uid)).fetchone()
+    valid = CollectionRepository.find_valid_item(cid, bid, uid)
 
     if not valid:
         abort(403)
@@ -580,23 +569,16 @@ def collection_item():
 
             get_prompt(valid["prompt_id"])
 
-            cursor = db.execute("""
-                INSERT OR IGNORE INTO collection_items
-                (collection_id, bookmark_id)
-                VALUES (?, ?)
-            """, (cid, bid))
+            count = CollectionRepository.add_item(db, cid, bid)
 
-            flash("Added to collection." if cursor.rowcount
+            flash("Added to collection." if count
                   else "Already in collection.")
 
         else:
 
-            cursor = db.execute("""
-                DELETE FROM collection_items
-                WHERE collection_id = ? AND bookmark_id = ?
-            """, (cid, bid))
+            count = CollectionRepository.remove_item(db, cid, bid)
 
-            flash("Removed from collection." if cursor.rowcount
+            flash("Removed from collection." if count
                   else "Item not found.")
 
     return redirect("/bookmarks")
@@ -624,16 +606,11 @@ def remove_bookmark(bookmark_id):
 @login_required
 def delete_collection(collection_id):
 
-    db = get_db()
+    count = CollectionRepository.delete(
+        collection_id, session["user_id"]
+    )
 
-    with db:
-
-        cursor = db.execute("""
-            DELETE FROM collections
-            WHERE id = ? AND user_id = ?
-        """, (collection_id, session["user_id"]))
-
-    if not cursor.rowcount:
+    if not count:
         abort(404)
 
     flash("Collection deleted.")
