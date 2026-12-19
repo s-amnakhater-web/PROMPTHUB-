@@ -52,6 +52,31 @@
 </div>
 
 
+
+<div class="card-actions">
+
+    <a href="/export/{{ row['id'] }}"
+       class="button secondary">
+        Export TXT
+    </a>
+
+    {% if session.get('user_id')
+          and row['status'] == 'published'
+          and row['owner_id'] != session.get('user_id') %}
+
+    <form method="post"
+          action="/fork/{{ row['id'] }}">
+
+        <button class="secondary">
+            Fork Prompt
+        </button>
+
+    </form>
+
+    {% endif %}
+
+</div>
+
 <div class="workbench-grid">
 
     <div class="card">

@@ -67,3 +67,16 @@ class CollectionRepository:
         """, (collection_id, bookmark_id))
 
         return cursor.rowcount
+
+    @staticmethod
+    def rename(collection_id, user_id, name):
+        db = get_db()
+
+        with db:
+            cursor = db.execute("""
+                UPDATE collections
+                SET name = ?
+                WHERE id = ? AND user_id = ?
+            """, (name, collection_id, user_id))
+
+        return cursor.rowcount

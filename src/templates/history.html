@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="section-heading">
+
+    <h1>Version History</h1>
+
+    <a href="/edit/{{ row['id'] }}"
+       class="button secondary">
+        Back to Editor
+    </a>
+
+</div>
+
+<p>Prompt: {{ row['title'] }}</p>
+
+<div class="card">
+
+    <h2>Current Version</h2>
+
+    <h3>{{ row['title'] }}</h3>
+
+    <p>Status: {{ row['status'] | capitalize }}</p>
+
+    <pre class="body-text">{{ row['body'] }}</pre>
+
+</div>
+
+<h2>Previous Versions ({{ versions | length }})</h2>
+
+{% for v in versions %}
+
+<div class="card">
+
+    <span class="category-badge">
+        Version {{ v['version_number'] }}
+    </span>
+
+    <h3>{{ v['title'] }}</h3>
+
+    <p>Saved at: {{ v['created_at'] }}</p>
+
+    <p>Status: {{ v['status'] | capitalize }}</p>
+
+    <pre class="body-text">{{ v['body'] }}</pre>
+
+</div>
+
+{% else %}
+
+<div class="card">
+    <p>No previous versions yet.</p>
+    <p>Previous versions will appear after editing this prompt.</p>
+</div>
+
+{% endfor %}
+
+{% endblock %}

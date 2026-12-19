@@ -3,6 +3,16 @@
 
 <h1>{{ 'Edit Prompt' if row else 'Create Prompt' }}</h1>
 
+
+{% if row %}
+
+<a href="/history/{{ row['id'] }}"
+   class="button secondary">
+    View Version History
+</a>
+
+{% endif %}
+
 <form method="post" class="card" id="editor-form">
 
     <label>Title</label>

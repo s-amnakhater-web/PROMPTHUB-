@@ -214,3 +214,34 @@ class PromptRepository:
             "SELECT id FROM categories WHERE id = ?",
             (category_id,)
         ).fetchone()
+
+    @staticmethod
+    def copy_prompt(prompt_id, owner_id, title):
+        db = get_db()
+
+        with db:
+            cursor = db.execute("""
+                INSERT INTO prompts
+                (owner_id, category_id, title, body, status)
+                SELECT ?, category_id, ?, body, 'draft'
+                FROM prompts WHERE id = ?
+            """, (owner_id, title, prompt_id))
+
+            new_id = cursor.lastrowid
+
+            db.execute("""
+                INSERT INTO prompt_tags (prompt_id, tag_id)
+                SELECT ?, tag_id
+                FROM prompt_tags
+                WHERE prompt_id = ?
+            """, (new_id, prompt_id))
+
+            db.execute("""
+                INSERT INTO prompt_variables
+                (prompt_id, name, default_value, is_required)
+                SELECT ?, name, default_value, is_required
+                FROM prompt_variables
+                WHERE prompt_id = ?
+            """, (new_id, prompt_id))
+
+        return new_id

@@ -108,6 +108,24 @@
 
         {% endfor %}
 
+
+        <form method="post"
+              action="/collections/rename/{{ c['id'] }}">
+
+            <label>Collection Name</label>
+
+            <input name="name"
+                   value="{{ c['name'] }}"
+                   maxlength="100"
+                   required>
+
+            <button class="secondary">
+                Rename Collection
+            </button>
+
+        </form>
+
+
         <form method="post"
               action="/collections/delete/{{ c['id'] }}"
               onsubmit="return confirm('Delete collection?')">

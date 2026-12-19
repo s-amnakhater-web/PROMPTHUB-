@@ -57,6 +57,26 @@
 
             {% endif %}
 
+
+            {% if not p['is_hidden'] %}
+
+            <form method="post"
+                  action="/duplicate/{{ p['id'] }}">
+
+                <button class="secondary">
+                    Duplicate
+                </button>
+
+            </form>
+
+            {% endif %}
+
+            <a href="/history/{{ p['id'] }}"
+               class="button secondary">
+                Version History
+            </a>
+
+
             <form method="post"
                   action="/delete/{{ p['id'] }}"
                   onsubmit="return confirm('Delete this prompt?')">

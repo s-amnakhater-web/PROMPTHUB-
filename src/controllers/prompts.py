@@ -1,3 +1,4 @@
+from repositories.version_repository import VersionRepository
 from flask import (
     Blueprint, render_template, request,
     redirect, session, abort, flash
@@ -172,6 +173,7 @@ def editor(prompt_id=None):
 
                 if row:
 
+                    VersionRepository.save(db, prompt_id)
                     PromptRepository.update(
                         db, prompt_id, session["user_id"],
                         title, body, status, category
@@ -514,3 +516,113 @@ def moderate_report(report_id):
     flash("Report reviewed.")
 
     return redirect("/admin/reports")
+
+# FR-21: Fork a published prompt
+
+@prompts.route("/fork/<int:prompt_id>", methods=["POST"])
+@login_required
+def fork_prompt(prompt_id):
+
+    row = get_prompt(prompt_id)
+
+    if row["owner_id"] == session["user_id"]:
+        abort(400)
+
+    new_id = PromptRepository.copy_prompt(
+        prompt_id,
+        session["user_id"],
+        ("Fork of " + row["title"])[:200]
+    )
+
+    flash("Prompt forked successfully.")
+    return redirect(f"/edit/{new_id}")
+
+
+# FR-22: Export prompt as a text file
+
+@prompts.route("/export/<int:prompt_id>")
+def export_prompt(prompt_id):
+
+    from flask import Response
+
+    row = get_visible_prompt(prompt_id)
+
+    return Response(
+        row["body"],
+        content_type="text/plain; charset=utf-8",
+        headers={
+            "Content-Disposition":
+                f'attachment; filename="prompt-{prompt_id}.txt"'
+        }
+    )
+
+
+# FR-25: Duplicate personal prompt
+
+@prompts.route("/duplicate/<int:prompt_id>", methods=["POST"])
+@login_required
+def duplicate_prompt(prompt_id):
+
+    row = get_prompt(prompt_id, True)
+
+    if row["is_hidden"]:
+        abort(403)
+
+    new_id = PromptRepository.copy_prompt(
+        prompt_id,
+        session["user_id"],
+        ("Copy of " + row["title"])[:200]
+    )
+
+    flash("Prompt duplicated successfully.")
+    return redirect(f"/edit/{new_id}")
+
+
+# FR-24: Rename collection
+
+@prompts.route("/collections/rename/<int:collection_id>",
+               methods=["POST"])
+@login_required
+def rename_collection(collection_id):
+
+    import sqlite3
+
+    name = request.form.get("name", "").strip()
+
+    if not name or len(name) > 100:
+        flash("Invalid collection name.")
+        return redirect("/bookmarks")
+
+    try:
+        count = CollectionRepository.rename(
+            collection_id,
+            session["user_id"],
+            name
+        )
+
+        if not count:
+            abort(404)
+
+        flash("Collection renamed successfully.")
+
+    except sqlite3.IntegrityError:
+        flash("Collection name already exists.")
+
+    return redirect("/bookmarks")
+
+
+# FR-23: Prompt Version History
+
+@prompts.route("/history/<int:prompt_id>")
+@login_required
+def prompt_history(prompt_id):
+
+    row = get_prompt(prompt_id, True)
+
+    versions = VersionRepository.find_by_prompt(prompt_id)
+
+    return render_template(
+        "history.html",
+        row=row,
+        versions=versions
+    )

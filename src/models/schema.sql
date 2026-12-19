@@ -121,3 +121,22 @@ CREATE TABLE IF NOT EXISTS reports (
     FOREIGN KEY (moderator_id) REFERENCES users(id)
         ON DELETE SET NULL
 );
+-- FR-23: Prompt Version History
+
+CREATE TABLE IF NOT EXISTS prompt_versions (
+    id INTEGER PRIMARY KEY,
+    prompt_id INTEGER NOT NULL,
+    version_number INTEGER NOT NULL,
+    title TEXT NOT NULL,
+    body TEXT NOT NULL,
+    status TEXT NOT NULL,
+    category_id INTEGER NOT NULL,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+
+    UNIQUE (prompt_id, version_number),
+
+    FOREIGN KEY (prompt_id) REFERENCES prompts(id)
+        ON DELETE CASCADE,
+
+    FOREIGN KEY (category_id) REFERENCES categories(id)
+);
