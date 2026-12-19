@@ -1,114 +1,289 @@
-
 {% extends "base.html" %}
 
 {% block content %}
 
-<h1>Explore PromptHub</h1>
+<section class="hero">
 
-<p>
-    Discover and customize reusable prompt templates.
-</p>
+    <span class="hero-badge">
+        ✦ COMMUNITY PROMPT LIBRARY
+    </span>
 
-<form method="get" class="search">
+    <h1>
+        Discover better
+        <span class="gradient-text">prompts.</span>
+    </h1>
 
-    <input
-        type="text"
-        name="q"
-        placeholder="Search prompts"
-        value="{{ q }}"
-    >
+    <p>
+        Explore, customize and share reusable AI prompt
+        templates for your everyday tasks.
+    </p>
 
-    <select name="category_id">
+    <div class="hero-actions">
 
-        <option value="">
-            All Categories
-        </option>
+        {% if session.get('user_id') %}
 
-        {% for category in categories %}
+        <a href="/new" class="button">
+            + Create Prompt
+        </a>
+
+        <a href="/bookmarks" class="button secondary">
+            My Bookmarks
+        </a>
+
+        {% else %}
+
+        <a href="/register" class="button">
+            Get Started
+        </a>
+
+        <a href="/login" class="button secondary">
+            Sign In
+        </a>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+
+<section class="filter-panel">
+
+    <form method="get"
+          action="/library"
+          class="filters">
+
+        <input
+            type="search"
+            name="q"
+            placeholder="Search prompts or tags..."
+            value="{{ q }}"
+            aria-label="Search prompts"
+        >
+
+        <select name="category_id"
+                aria-label="Filter by category">
+
+            <option value="">
+                All Categories
+            </option>
+
+            {% for category in categories %}
 
             <option
                 value="{{ category['id'] }}"
                 {% if selected_category == category['id'] %}
-                    selected
+                selected
                 {% endif %}
             >
                 {{ category['name'] }}
             </option>
 
-        {% endfor %}
+            {% endfor %}
 
-    </select>
+        </select>
 
-    <select name="sort">
 
-        <option value="newest"
-            {% if selected_sort == "newest" %}
+        <select name="tag"
+                aria-label="Filter by tag">
+
+            <option value="">
+                All Tags
+            </option>
+
+            {% for tag in tags %}
+
+            <option
+                value="{{ tag['name'] }}"
+                {% if selected_tag == tag['name'] %}
                 selected
-            {% endif %}
-        >
-            Newest
-        </option>
+                {% endif %}
+            >
+                #{{ tag['name'] }}
+            </option>
 
-        <option value="oldest"
-            {% if selected_sort == "oldest" %}
+            {% endfor %}
+
+        </select>
+
+
+        <select name="sort"
+                aria-label="Sort prompts">
+
+            <option value="newest"
+                {% if selected_sort == 'newest' %}
                 selected
-            {% endif %}
-        >
-            Oldest
-        </option>
+                {% endif %}
+            >
+                Newest
+            </option>
 
-        <option value="title"
-            {% if selected_sort == "title" %}
+            <option value="oldest"
+                {% if selected_sort == 'oldest' %}
                 selected
-            {% endif %}
-        >
-            Title A-Z
-        </option>
+                {% endif %}
+            >
+                Oldest
+            </option>
 
-    </select>
+            <option value="title"
+                {% if selected_sort == 'title' %}
+                selected
+                {% endif %}
+            >
+                A - Z
+            </option>
 
-    <button type="submit">
-        Search
-    </button>
+            <option value="highest"
+                {% if selected_sort == 'highest' %}
+                selected
+                {% endif %}
+            >
+                Highest Rated
+            </option>
 
-</form>
+        </select>
 
-<div class="grid">
+
+        <button type="submit">
+            Search
+        </button>
+
+        <a href="/library" class="reset-link">
+            Reset
+        </a>
+
+    </form>
+
+</section>
+
+
+<div class="section-heading">
+
+    <h2>Explore Prompts</h2>
+
+    <span class="result-count">
+        {{ rows | length }} results
+    </span>
+
+</div>
+
+
+<div class="prompt-grid">
 
     {% for p in rows %}
 
-        <div class="card">
+    <article class="card prompt-card">
 
-            <p>
-                <small>
-                    {{ p["category_name"] }}
-                </small>
-            </p>
+        <div class="card-top">
 
-            <h3>{{ p["title"] }}</h3>
+            <span class="category-badge">
+                {{ p['category_name'] }}
+            </span>
 
-            <p class="body-text">
-                {{ p["body"] }}
-            </p>
+            <span class="rating">
 
-            <a
-                class="button"
-                href="/workbench/{{ p['id'] }}"
-            >
-                Use Template
-            </a>
+                {% if p['average_rating'] is not none %}
+
+                ★ {{ p['average_rating'] }}
+                <small>({{ p['rating_count'] }})</small>
+
+                {% else %}
+
+                ☆ New
+
+                {% endif %}
+
+            </span>
 
         </div>
 
+
+        <h3>{{ p['title'] }}</h3>
+
+        <p class="author">
+            By {{ p['author_name'] }}
+        </p>
+
+
+        <p class="prompt-description">
+            {{ p['body'] | truncate(170, true) }}
+        </p>
+
+
+        <div class="tags">
+
+            {% if p['tags'] %}
+
+                {% for tag in p['tags'].split(', ') %}
+
+                <a href="{{ url_for('prompts.library', tag=tag) }}"
+                   class="tag">
+
+                    #{{ tag }}
+
+                </a>
+
+                {% endfor %}
+
+            {% endif %}
+
+        </div>
+
+
+        <div class="card-actions">
+
+            <a href="/workbench/{{ p['id'] }}"
+               class="button">
+
+                Use Template →
+
+            </a>
+
+            {% if session.get('user_id') %}
+
+            <form method="post"
+                  action="/bookmark/{{ p['id'] }}">
+
+                <button type="submit"
+                        class="secondary">
+
+                    ♡ Save
+
+                </button>
+
+            </form>
+
+            {% else %}
+
+            <a href="/login" class="button secondary">
+                ♡ Save
+            </a>
+
+            {% endif %}
+
+        </div>
+
+    </article>
+
     {% else %}
 
+    <div class="empty-state">
+
+        <h2>No prompts found</h2>
+
         <p>
-            No public prompts found.
+            Try another keyword or change your filters.
         </p>
+
+        <a href="/library" class="button">
+            Clear Filters
+        </a>
+
+    </div>
 
     {% endfor %}
 
 </div>
 
 {% endblock %}
-

@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h1>Admin Dashboard</h1>
+
+<p>Total Reports: {{ reports | length }}</p>
+
+{% for r in reports %}
+
+<div class="card">
+
+    <div class="card-top">
+
+        <span class="category-badge">
+            Report #{{ r['id'] }}
+        </span>
+
+        <strong>{{ r['status'] | capitalize }}</strong>
+
+    </div>
+
+    <h3>{{ r['title'] }}</h3>
+
+    <p>Reported by: {{ r['reporter_name'] }}</p>
+
+    <p>Date: {{ r['created_at'] }}</p>
+
+    <div class="template-box">
+        <p class="body-text">{{ r['body'] }}</p>
+    </div>
+
+    <p><strong>Reason:</strong> {{ r['reason'] }}</p>
+
+    {% if r['is_hidden'] %}
+        <p>Prompt is hidden.</p>
+    {% endif %}
+
+    {% if r['status'] == 'pending' %}
+
+    <form method="post"
+          action="/admin/reports/{{ r['id'] }}"
+          class="card-actions">
+
+        <button name="action" value="dismiss" class="secondary">
+            Dismiss
+        </button>
+
+        <button name="action" value="hide" class="danger"
+                onclick="return confirm('Hide this prompt?')">
+            Hide Prompt
+        </button>
+
+    </form>
+
+    {% else %}
+
+        <p>Reviewed: {{ r['reviewed_at'] }}</p>
+
+    {% endif %}
+
+</div>
+
+{% else %}
+
+    <p>No reports available.</p>
+
+{% endfor %}
+
+{% endblock %}

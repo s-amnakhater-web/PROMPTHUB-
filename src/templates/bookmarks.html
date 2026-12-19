@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h1>My Bookmarks</h1>
+
+<form method="post" action="/collections/create" class="card">
+
+    <h3>Create Collection</h3>
+
+    <input name="name" placeholder="Collection name" required>
+
+    <input name="description" placeholder="Description">
+
+    <button>Create Collection</button>
+
+</form>
+
+<h2>Saved Prompts ({{ bookmarks | length }})</h2>
+
+<div class="prompt-grid">
+
+{% for b in bookmarks %}
+
+    <div class="card">
+
+        <h3>{{ b['title'] }}</h3>
+
+        <p>{{ b['body'] | truncate(100) }}</p>
+
+        <a href="/workbench/{{ b['prompt_id'] }}"
+           class="button">Open</a>
+
+        {% if collections %}
+
+        <form method="post" action="/collections/add">
+
+            <input type="hidden" name="bookmark_id"
+                   value="{{ b['bookmark_id'] }}">
+
+            <select name="collection_id" required>
+
+                {% for c in collections %}
+                <option value="{{ c['id'] }}">
+                    {{ c['name'] }}
+                </option>
+                {% endfor %}
+
+            </select>
+
+            <button class="secondary">Add to Collection</button>
+
+        </form>
+
+        {% endif %}
+
+        <form method="post"
+              action="/bookmarks/remove/{{ b['bookmark_id'] }}">
+
+            <button class="danger">Remove Bookmark</button>
+
+        </form>
+
+    </div>
+
+{% else %}
+
+    <p>No saved prompts yet.</p>
+
+{% endfor %}
+
+</div>
+
+<h2>My Collections</h2>
+
+{% for c in collections %}
+
+    <div class="card">
+
+        <h3>{{ c['name'] }}</h3>
+
+        <p>{{ c['description'] or '' }}</p>
+
+        {% for item in items if item['collection_id'] == c['id'] %}
+
+        <div class="card-actions">
+
+            <a href="/workbench/{{ item['prompt_id'] }}">
+                {{ item['title'] }}
+            </a>
+
+            <form method="post" action="/collections/remove">
+
+                <input type="hidden" name="collection_id"
+                       value="{{ c['id'] }}">
+
+                <input type="hidden" name="bookmark_id"
+                       value="{{ item['bookmark_id'] }}">
+
+                <button class="secondary">Remove</button>
+
+            </form>
+
+        </div>
+
+        {% else %}
+
+            <p>Empty collection.</p>
+
+        {% endfor %}
+
+        <form method="post"
+              action="/collections/delete/{{ c['id'] }}"
+              onsubmit="return confirm('Delete collection?')">
+
+            <button class="danger">Delete Collection</button>
+
+        </form>
+
+    </div>
+
+{% else %}
+
+    <p>No collections yet.</p>
+
+{% endfor %}
+
+{% endblock %}

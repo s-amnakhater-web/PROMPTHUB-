@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h1>My Profile</h1>
+
+<form method="post" class="card">
+
+    <span class="category-badge">
+        {{ user['role'] | capitalize }}
+    </span>
+
+    <label>Full Name</label>
+    <input name="name" required maxlength="100"
+           value="{{ request.form.get('name', user['name']) }}">
+
+    <label>Email</label>
+    <input type="email" value="{{ user['email'] }}" readonly>
+
+    <label>Biography</label>
+    <textarea name="biography" rows="5"
+              maxlength="500"
+              placeholder="Tell us about yourself...">{{ request.form.get('biography', user['biography'] or '') }}</textarea>
+
+    <button type="submit">Save Changes</button>
+
+    <a href="/dashboard" class="button secondary">
+        Back
+    </a>
+
+</form>
+
+{% endblock %} 

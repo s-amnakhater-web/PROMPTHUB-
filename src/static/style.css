@@ -1,69 +1,382 @@
+/* General Style */
 
-body {
-    font-family: Arial, sans-serif;
-    background: #f5f7fb;
-    margin: 0;
-    color: #263247;
+* {
+    box-sizing: border-box;
 }
 
-header {
-    background: #1e3765;
+body {
+    margin: 0;
+    background: #0f172a;
+    color: #f1f5f9;
+    font-family: Arial, sans-serif;
+    line-height: 1.6;
+}
+
+main {
+    width: 90%;
+    max-width: 1150px;
+    margin: 35px auto;
+}
+
+h1, h2, h3 {
+    margin-top: 0;
+}
+
+p {
+    color: #b4c0d3;
+}
+
+a {
+    color: #a78bfa;
+    text-decoration: none;
+}
+
+a:hover {
     color: white;
-    padding: 16px 30px;
+}
+
+
+/* Navigation */
+
+header {
+    background: #111827;
+    padding: 18px 5%;
+    border-bottom: 1px solid #334155;
     display: flex;
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
+    gap: 15px;
+}
+
+header h2 {
+    margin: 0;
+    color: #a78bfa;
 }
 
 nav {
     display: flex;
-    gap: 16px;
     align-items: center;
     flex-wrap: wrap;
+    gap: 18px;
 }
 
 nav a {
+    color: #e2e8f0;
+    font-size: 14px;
+}
+
+nav a:hover {
+    color: #a78bfa;
+}
+
+nav button {
+    margin: 0;
+}
+
+
+/* Buttons */
+
+button, .button {
+    display: inline-block;
+    background: #7c3aed;
+    color: white;
+    padding: 11px 18px;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    cursor: pointer;
+    text-align: center;
+    margin-top: 8px;
+}
+
+button:hover, .button:hover {
+    background: #6d28d9;
     color: white;
 }
 
-main {
-    max-width: 950px;
-    margin: 30px auto;
-    padding: 0 15px;
+.secondary {
+    background: #334155;
 }
 
-.card {
-    background: white;
-    border: 1px solid #dce2ec;
-    border-radius: 10px;
-    padding: 20px;
-    margin: 15px 0;
+.secondary:hover {
+    background: #475569;
+}
+
+.danger {
+    background: #be123c;
+}
+
+.danger:hover {
+    background: #9f1239;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.full-width {
+    width: 100%;
+}
+
+
+/* Forms */
+
+label {
+    display: block;
+    margin-top: 15px;
+    margin-bottom: 5px;
 }
 
 input, textarea, select {
     display: block;
     width: 100%;
-    max-width: 600px;
-    padding: 10px;
-    margin: 10px 0;
-    box-sizing: border-box;
-}
-
-button {
-    background: #325ed1;
+    padding: 12px;
+    margin-bottom: 15px;
+    border: 1px solid #475569;
+    border-radius: 8px;
+    background: #111827;
     color: white;
-    padding: 10px 15px;
-    border: none;
+    font: inherit;
+}
+
+input:focus, textarea:focus, select:focus {
+    outline: 2px solid #8b5cf6;
+}
+
+textarea {
+    resize: vertical;
+}
+
+
+/* Home Page */
+
+.hero {
+    text-align: center;
+    padding: 45px 20px;
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 16px;
+    margin-bottom: 25px;
+}
+
+.hero h1 {
+    font-size: 42px;
+    margin-bottom: 10px;
+}
+
+.gradient-text {
+    color: #a78bfa;
+}
+
+.hero-badge, .step-label {
+    color: #a78bfa;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+.hero-actions {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+
+/* Search and Filters */
+
+.filter-panel {
+    background: #1e293b;
+    padding: 18px;
+    border-radius: 12px;
+}
+
+.filters, .search {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.filters input, .filters select {
+    flex: 1;
+    min-width: 140px;
+    margin: 0;
+}
+
+.filters button {
+    margin: 0;
+}
+
+.section-heading, .card-top, .card-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.section-heading {
+    margin: 30px 0 15px;
+}
+
+.section-heading h2 {
+    margin: 0;
+}
+
+
+/* Cards */
+
+.card {
+    background: #1e293b;
+    padding: 22px;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    margin: 15px 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.card:hover {
+    border-color: #8b5cf6;
+}
+
+.grid, .prompt-grid, .community-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+    gap: 18px;
+}
+
+.prompt-card {
+    display: flex;
+    flex-direction: column;
+}
+
+.prompt-card h3 {
+    margin: 15px 0 5px;
+}
+
+.prompt-description {
+    flex-grow: 1;
+}
+
+.author, .muted, .result-count {
+    color: #a8b5ca;
+    font-size: 14px;
+}
+
+.category-badge, .tag {
+    display: inline-block;
+    background: #312e81;
+    color: #ddd6fe;
+    padding: 5px 10px;
     border-radius: 6px;
-    cursor: pointer;
+    font-size: 12px;
 }
 
-button:disabled {
-    opacity: 0.5;
+.tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 12px 0;
 }
 
-pre {
+.rating {
+    color: #fbbf24;
+}
+
+.card-actions {
+    border-top: 1px solid #475569;
+    padding-top: 12px;
+    margin-top: auto;
+}
+
+
+/* Workbench */
+
+.workbench-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.workbench-header {
+    margin-top: 25px;
+}
+
+.template-box, pre {
+    background: #0f172a;
+    padding: 16px;
+    border-radius: 8px;
+    border: 1px solid #334155;
+}
+
+.body-text, pre {
     white-space: pre-wrap;
     overflow-wrap: anywhere;
+}
+
+#preview {
+    min-height: 200px;
+    color: #e2e8f0;
+}
+
+#message {
+    color: #a78bfa;
+}
+
+code {
+    color: #c4b5fd;
+}
+
+
+/* Messages */
+
+.message {
+    background: #312e81;
+    color: white;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 18px;
+}
+
+.empty-state {
+    text-align: center;
+    grid-column: 1 / -1;
+    padding: 35px;
+}
+
+
+/* Mobile View */
+
+@media (max-width: 700px) {
+
+    header, .filters, .search {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .workbench-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .hero h1 {
+        font-size: 30px;
+    }
+
+    .card {
+        padding: 16px;
+    }
+
+    nav {
+        gap: 12px;
+    }
+
+    .filters input, .filters select {
+        width: 100%;
+        flex: auto;
+    }
+
 }

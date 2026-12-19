@@ -1,22 +1,187 @@
-
 {% extends "base.html" %}
 {% block content %}
-<h1>{{ row["title"] }}</h1>
 
-<div class="card">
-    <h3>Original Template</h3>
-    <p id="template">{{ row["body"] }}</p>
-    <h3>Variables</h3>
-    <div id="fields"></div>
-    <button id="generate">Generate Preview</button>
+{% if row['status'] == 'draft' %}
+
+    <a href="/dashboard">← Back to Dashboard</a>
+
+    <div class="message">
+        Private Draft — Only you can view this prompt.
+    </div>
+
+{% else %}
+
+    <a href="/library">← Back to Library</a>
+
+{% endif %}
+
+
+<div class="workbench-header">
+
+    <span class="category-badge">
+        {{ row['category_name'] }}
+    </span>
+
+    <h1>{{ row['title'] }}</h1>
+
+    <p>Created by {{ row['author_name'] }}</p>
+
+    {% if row['status'] == 'published' %}
+
+    <p class="rating">
+        ★ {{ row['average_rating'] or 'No ratings' }}
+        ({{ row['rating_count'] }})
+    </p>
+
+    {% endif %}
+
+    <div class="tags">
+
+        {% if tags_text %}
+
+            {% for tag in tags_text.split(', ') %}
+
+                <span class="tag">#{{ tag }}</span>
+
+            {% endfor %}
+
+        {% endif %}
+
+    </div>
+
 </div>
 
-<div class="card">
-    <h3>Final Prompt</h3>
-    <pre id="preview"></pre>
-    <button id="copy" disabled>Copy Prompt</button>
-    <p id="message"></p>
+
+<div class="workbench-grid">
+
+    <div class="card">
+
+        <h2>Customize Prompt</h2>
+
+        <div class="template-box">
+            <p id="template" class="body-text">{{ row['body'] }}</p>
+        </div>
+
+        <h3>Variables</h3>
+
+        <div id="fields"></div>
+
+        <button id="generate" class="full-width">
+            Generate Preview
+        </button>
+
+    </div>
+
+
+    <div class="card">
+
+        <h2>Final Preview</h2>
+
+        <pre id="preview">Your preview will appear here.</pre>
+
+        <button id="copy" class="full-width" disabled>
+            Copy Prompt
+        </button>
+
+        <p id="message" aria-live="polite"></p>
+
+    </div>
+
 </div>
 
-<script src="{{ url_for('static', filename='workbench.js') }}"></script>
+
+{% if row['status'] == 'published' %}
+
+    {% if session.get('user_id') %}
+
+    <div class="community-grid">
+
+        <div class="card">
+
+            <h3>Bookmark</h3>
+
+            <form method="post"
+                  action="/bookmark/{{ row['id'] }}">
+
+                <button class="secondary">
+                    Save Bookmark
+                </button>
+
+            </form>
+
+        </div>
+
+
+        <div class="card">
+
+            <h3>Rate Prompt</h3>
+
+            <form method="post"
+                  action="/rate/{{ row['id'] }}">
+
+                <select name="score" required>
+
+                    <option value="">
+                        Select rating
+                    </option>
+
+                    {% for n in range(5, 0, -1) %}
+
+                    <option value="{{ n }}">
+                        {{ '★' * n }}
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+                <button>Submit Rating</button>
+
+            </form>
+
+        </div>
+
+
+        <div class="card">
+
+            <h3>Report Prompt</h3>
+
+            <form method="post"
+                  action="/report/{{ row['id'] }}">
+
+                <textarea name="reason"
+                          maxlength="500"
+                          placeholder="Report reason"
+                          required></textarea>
+
+                <button class="danger">
+                    Report
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    {% else %}
+
+        <p>
+            <a href="/login">Login</a>
+            to rate, bookmark or report prompts.
+        </p>
+
+    {% endif %}
+
+{% else %}
+
+    <a href="/edit/{{ row['id'] }}" class="button">
+        Edit Draft
+    </a>
+
+{% endif %}
+
+<script src="{{ url_for('static', filename='workbench.js') }}">
+</script>
+
 {% endblock %}

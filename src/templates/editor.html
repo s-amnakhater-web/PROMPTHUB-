@@ -1,96 +1,83 @@
-
 {% extends "base.html" %}
-
 {% block content %}
 
-<h1>
-    {% if row %}
-        Edit Prompt
-    {% else %}
-        Create New Prompt
-    {% endif %}
-</h1>
+<h1>{{ 'Edit Prompt' if row else 'Create Prompt' }}</h1>
 
-<form method="post" class="card">
+<form method="post" class="card" id="editor-form">
 
-    <label for="title">Title</label>
+    <label>Title</label>
 
-    <input
-        type="text"
-        id="title"
-        name="title"
-        required
-        maxlength="200"
-        value="{{ row['title'] if row else '' }}"
-    >
+    <input name="title" required maxlength="200"
+           value="{{ request.form.get('title', row['title'] if row else '') }}">
 
-    <label for="category">Category</label>
+    <label>Category</label>
 
-    <select
-        id="category"
-        name="category_id"
-        required
-    >
-        {% for category in categories %}
-            <option
-                value="{{ category['id'] }}"
-                {% if row and row['category_id'] == category['id'] %}
-                    selected
-                {% endif %}
-            >
-                {{ category['name'] }}
-            </option>
+    <select name="category_id" required>
+
+        {% for c in categories %}
+
+        <option value="{{ c['id'] }}"
+            {% if request.form.get('category_id', row['category_id'] if row else '') | string == c['id'] | string %}
+            selected
+            {% endif %}>
+            {{ c['name'] }}
+        </option>
+
         {% endfor %}
+
     </select>
 
-    <label for="body">Prompt Template</label>
+    <label>Tags</label>
 
-    <textarea
-        id="body"
-        name="body"
-        rows="8"
-        required
-        placeholder="Explain {{ '{{topic}}' }} to a beginner student."
-    >{{ row['body'] if row else '' }}</textarea>
+    <input name="tags" placeholder="AI, Study, Education"
+           value="{{ request.form.get('tags', tags_text) }}">
 
-    <p>
-        You can use variables such as
-        <code>{{ '{{topic}}' }}</code>
-        and
-        <code>{{ '{{level}}' }}</code>.
+    <label>Prompt Template</label>
+
+    <textarea id="body" name="body" rows="7" required
+        placeholder="Explain {{ '{{topic}}' }} to a beginner">{{ request.form.get('body', row['body'] if row else '') }}</textarea>
+
+    <p>Use variables like <code>{{ '{{topic}}' }}</code></p>
+
+    <p id="variable-error" style="color: #fb7185;">
+        {{ variable_error }}
     </p>
 
-    <label for="status">Status</label>
+    <h3>Variable Settings</h3>
 
-    <select
-        id="status"
-        name="status"
-    >
+    <div id="variable-settings"></div>
+
+    {% set status = request.form.get('status', row['status'] if row else 'draft') %}
+
+    <label>Status</label>
+
+    <select name="status">
+
         <option value="draft"
-            {% if row and row['status'] == 'draft' %}
-                selected
-            {% endif %}
-        >
+            {% if status == 'draft' %}selected{% endif %}>
             Draft
         </option>
 
         <option value="published"
-            {% if row and row['status'] == 'published' %}
-                selected
-            {% endif %}
-        >
+            {% if status == 'published' %}selected{% endif %}>
             Published
         </option>
+
     </select>
 
-    <button type="submit">
-        Save Prompt
-    </button>
+    <button>Save Prompt</button>
+
+    <a href="/dashboard" class="button secondary">
+        Cancel
+    </a>
 
 </form>
 
-<a href="/dashboard">
-    Back to Dashboard
-</a>
+<script id="saved-variables" type="application/json">
+    {{ variables | tojson }}
+</script>
+
+<script src="{{ url_for('static', filename='editor.js') }}">
+</script>
 
 {% endblock %}

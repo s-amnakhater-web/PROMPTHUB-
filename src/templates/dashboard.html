@@ -1,22 +1,82 @@
-
 {% extends "base.html" %}
 {% block content %}
-<h1>My Prompts</h1>
-<a href="/new">+ Create Prompt</a>
+
+<div class="section-heading">
+
+    <h1>My Dashboard</h1>
+
+    <a href="/new" class="button">
+        + Create Prompt
+    </a>
+
+</div>
+
+<p>Total Prompts: {{ rows | length }}</p>
+
+<div class="prompt-grid">
 
 {% for p in rows %}
-<div class="card">
-    <h3>{{ p["title"] }}</h3>
-    <p>Status: {{ p["status"] }}</p>
-    <a href="/edit/{{ p['id'] }}">Edit</a>
-    {% if p["status"] == "published" %}
-    <a href="/workbench/{{ p['id'] }}">Workbench</a>
-    {% endif %}
-    <form method="post" action="/delete/{{ p['id'] }}">
-        <button>Delete</button>
-    </form>
-</div>
+
+    <div class="card">
+
+        <span class="category-badge">
+            {{ p['category_name'] }}
+        </span>
+
+        <h3>{{ p['title'] }}</h3>
+
+        <p>{{ p['body'] | truncate(100) }}</p>
+
+        <p>
+            Status:
+            {{ 'Hidden' if p['is_hidden']
+               else p['status'] | capitalize }}
+        </p>
+
+        <p class="rating">
+            ★ {{ p['average_rating'] or 'No ratings' }}
+        </p>
+
+        <div class="card-actions">
+
+            <a href="/edit/{{ p['id'] }}"
+               class="button secondary">
+                Edit
+            </a>
+
+            {% if not p['is_hidden'] %}
+
+            <a href="/workbench/{{ p['id'] }}"
+               class="button">
+
+                {{ 'Preview Draft'
+                   if p['status'] == 'draft'
+                   else 'Use' }}
+
+            </a>
+
+            {% endif %}
+
+            <form method="post"
+                  action="/delete/{{ p['id'] }}"
+                  onsubmit="return confirm('Delete this prompt?')">
+
+                <button class="danger">
+                    Delete
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
 {% else %}
-<p>No prompts yet.</p>
+
+    <p>No prompts yet.</p>
+
 {% endfor %}
+
+</div>
+
 {% endblock %}
