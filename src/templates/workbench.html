@@ -1,0 +1,22 @@
+
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ row["title"] }}</h1>
+
+<div class="card">
+    <h3>Original Template</h3>
+    <p id="template">{{ row["body"] }}</p>
+    <h3>Variables</h3>
+    <div id="fields"></div>
+    <button id="generate">Generate Preview</button>
+</div>
+
+<div class="card">
+    <h3>Final Prompt</h3>
+    <pre id="preview"></pre>
+    <button id="copy" disabled>Copy Prompt</button>
+    <p id="message"></p>
+</div>
+
+<script src="{{ url_for('static', filename='workbench.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,22 @@
+
+{% extends "base.html" %}
+{% block content %}
+<h1>My Prompts</h1>
+<a href="/new">+ Create Prompt</a>
+
+{% for p in rows %}
+<div class="card">
+    <h3>{{ p["title"] }}</h3>
+    <p>Status: {{ p["status"] }}</p>
+    <a href="/edit/{{ p['id'] }}">Edit</a>
+    {% if p["status"] == "published" %}
+    <a href="/workbench/{{ p['id'] }}">Workbench</a>
+    {% endif %}
+    <form method="post" action="/delete/{{ p['id'] }}">
+        <button>Delete</button>
+    </form>
+</div>
+{% else %}
+<p>No prompts yet.</p>
+{% endfor %}
+{% endblock %}

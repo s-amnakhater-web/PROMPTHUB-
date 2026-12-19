@@ -1,0 +1,96 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1>
+    {% if row %}
+        Edit Prompt
+    {% else %}
+        Create New Prompt
+    {% endif %}
+</h1>
+
+<form method="post" class="card">
+
+    <label for="title">Title</label>
+
+    <input
+        type="text"
+        id="title"
+        name="title"
+        required
+        maxlength="200"
+        value="{{ row['title'] if row else '' }}"
+    >
+
+    <label for="category">Category</label>
+
+    <select
+        id="category"
+        name="category_id"
+        required
+    >
+        {% for category in categories %}
+            <option
+                value="{{ category['id'] }}"
+                {% if row and row['category_id'] == category['id'] %}
+                    selected
+                {% endif %}
+            >
+                {{ category['name'] }}
+            </option>
+        {% endfor %}
+    </select>
+
+    <label for="body">Prompt Template</label>
+
+    <textarea
+        id="body"
+        name="body"
+        rows="8"
+        required
+        placeholder="Explain {{ '{{topic}}' }} to a beginner student."
+    >{{ row['body'] if row else '' }}</textarea>
+
+    <p>
+        You can use variables such as
+        <code>{{ '{{topic}}' }}</code>
+        and
+        <code>{{ '{{level}}' }}</code>.
+    </p>
+
+    <label for="status">Status</label>
+
+    <select
+        id="status"
+        name="status"
+    >
+        <option value="draft"
+            {% if row and row['status'] == 'draft' %}
+                selected
+            {% endif %}
+        >
+            Draft
+        </option>
+
+        <option value="published"
+            {% if row and row['status'] == 'published' %}
+                selected
+            {% endif %}
+        >
+            Published
+        </option>
+    </select>
+
+    <button type="submit">
+        Save Prompt
+    </button>
+
+</form>
+
+<a href="/dashboard">
+    Back to Dashboard
+</a>
+
+{% endblock %}

@@ -1,0 +1,114 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1>Explore PromptHub</h1>
+
+<p>
+    Discover and customize reusable prompt templates.
+</p>
+
+<form method="get" class="search">
+
+    <input
+        type="text"
+        name="q"
+        placeholder="Search prompts"
+        value="{{ q }}"
+    >
+
+    <select name="category_id">
+
+        <option value="">
+            All Categories
+        </option>
+
+        {% for category in categories %}
+
+            <option
+                value="{{ category['id'] }}"
+                {% if selected_category == category['id'] %}
+                    selected
+                {% endif %}
+            >
+                {{ category['name'] }}
+            </option>
+
+        {% endfor %}
+
+    </select>
+
+    <select name="sort">
+
+        <option value="newest"
+            {% if selected_sort == "newest" %}
+                selected
+            {% endif %}
+        >
+            Newest
+        </option>
+
+        <option value="oldest"
+            {% if selected_sort == "oldest" %}
+                selected
+            {% endif %}
+        >
+            Oldest
+        </option>
+
+        <option value="title"
+            {% if selected_sort == "title" %}
+                selected
+            {% endif %}
+        >
+            Title A-Z
+        </option>
+
+    </select>
+
+    <button type="submit">
+        Search
+    </button>
+
+</form>
+
+<div class="grid">
+
+    {% for p in rows %}
+
+        <div class="card">
+
+            <p>
+                <small>
+                    {{ p["category_name"] }}
+                </small>
+            </p>
+
+            <h3>{{ p["title"] }}</h3>
+
+            <p class="body-text">
+                {{ p["body"] }}
+            </p>
+
+            <a
+                class="button"
+                href="/workbench/{{ p['id'] }}"
+            >
+                Use Template
+            </a>
+
+        </div>
+
+    {% else %}
+
+        <p>
+            No public prompts found.
+        </p>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}
+
