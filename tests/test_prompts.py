@@ -1,6 +1,6 @@
 from tests.test_setup import BaseTest
 
-from controllers.prompts import save_tags
+from repositories.prompt_repository import PromptRepository
 
 
 class PromptTests(BaseTest):
@@ -110,7 +110,7 @@ class PromptTests(BaseTest):
 
     def test_duplicate_tags(self):
 
-        save_tags(
+        PromptRepository.save_tags(
             self.db,
             1,
             "Python, python, AI, ai"
