@@ -1,0 +1,87 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="page3" name="Refactored architecture">
+    <mxGraphModel dx="1170" dy="639" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1040" pageHeight="665" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="ui" parent="1" style="html=1;whiteSpace=wrap;fontSize=16;fontColor=#172534;strokeColor=#254568;fillColor=#EDF2F7;rounded=1;" value="Browser / Jinja templates / JavaScript" vertex="1">
+          <mxGeometry height="58" width="350" x="345" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="factory" parent="1" style="html=1;whiteSpace=wrap;fontSize=16;fontColor=#172534;strokeColor=#254568;fillColor=#EDF2F7;rounded=1;" value="create_app(config_name)&lt;br&gt;Development / Testing / Production" vertex="1">
+          <mxGeometry height="62" width="350" x="345" y="125" as="geometry" />
+        </mxCell>
+        <mxCell id="auth" parent="1" style="html=1;whiteSpace=wrap;fontSize=16;fontColor=#172534;strokeColor=#254568;fillColor=#EDF2F7;rounded=1;" value="Auth Blueprint&lt;br&gt;controllers/auth.py" vertex="1">
+          <mxGeometry height="65" width="285" x="140" y="225" as="geometry" />
+        </mxCell>
+        <mxCell id="prompt" parent="1" style="html=1;whiteSpace=wrap;fontSize=16;fontColor=#172534;strokeColor=#254568;fillColor=#EDF2F7;rounded=1;" value="Prompts Blueprint&lt;br&gt;controllers/prompts.py" vertex="1">
+          <mxGeometry height="65" width="285" x="615" y="225" as="geometry" />
+        </mxCell>
+        <mxCell id="pass" parent="1" style="html=1;whiteSpace=wrap;fontSize=16;fontColor=#172534;strokeColor=#254568;fillColor=#E6F1EF;rounded=1;" value="Password adapter" vertex="1">
+          <mxGeometry height="62" width="180" x="35" y="350" as="geometry" />
+        </mxCell>
+        <mxCell id="sort" parent="1" style="html=1;whiteSpace=wrap;fontSize=16;fontColor=#172534;strokeColor=#254568;fillColor=#E6F1EF;rounded=1;" value="Sort strategy" vertex="1">
+          <mxGeometry height="62" width="180" x="825" y="350" as="geometry" />
+        </mxCell>
+        <mxCell id="userrepo" parent="1" style="html=1;whiteSpace=wrap;fontSize=16;fontColor=#172534;strokeColor=#254568;fillColor=#EDF2F7;rounded=1;" value="UserRepository" vertex="1">
+          <mxGeometry height="76" width="170" x="235" y="350" as="geometry" />
+        </mxCell>
+        <mxCell id="promptrepo" parent="1" style="html=1;whiteSpace=wrap;fontSize=16;fontColor=#172534;strokeColor=#254568;fillColor=#EDF2F7;rounded=1;" value="PromptRepository" vertex="1">
+          <mxGeometry height="76" width="190" x="425" y="350" as="geometry" />
+        </mxCell>
+        <mxCell id="other" parent="1" style="html=1;whiteSpace=wrap;fontSize=15;fontColor=#172534;strokeColor=#254568;fillColor=#EDF2F7;rounded=1;" value="CommunityRepository&lt;br&gt;CollectionRepository&lt;br&gt;VersionRepository" vertex="1">
+          <mxGeometry height="105" width="180" x="635" y="350" as="geometry" />
+        </mxCell>
+        <mxCell id="db" parent="1" style="html=1;whiteSpace=wrap;fontSize=16;fontColor=#172534;strokeColor=#254568;fillColor=#EDF2F7;rounded=1;" value="Database module (SQLite)&lt;br&gt;get_db / init_db / close_db" vertex="1">
+          <mxGeometry height="75" width="330" x="355" y="505" as="geometry" />
+        </mxCell>
+        <mxCell id="storage" parent="1" style="html=1;whiteSpace=wrap;fontSize=16;fontColor=#172534;strokeColor=#254568;fillColor=#E6F1EF;rounded=1;" value="SQLite file" vertex="1">
+          <mxGeometry height="48" width="190" x="425" y="590" as="geometry" />
+        </mxCell>
+        <mxCell id="e0" edge="1" parent="1" source="ui" style="html=1;rounded=0;strokeColor=#516176;fontSize=14;labelBackgroundColor=#FFFFFF;endArrow=open;" target="factory" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="factory" style="html=1;rounded=0;strokeColor=#516176;fontSize=14;labelBackgroundColor=#FFFFFF;endArrow=open;" target="auth" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" edge="1" parent="1" source="factory" style="html=1;rounded=0;strokeColor=#516176;fontSize=14;labelBackgroundColor=#FFFFFF;endArrow=open;" target="prompt" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" edge="1" parent="1" source="auth" style="html=1;rounded=0;strokeColor=#516176;fontSize=14;labelBackgroundColor=#FFFFFF;endArrow=open;" target="pass" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" edge="1" parent="1" source="auth" style="html=1;rounded=0;strokeColor=#516176;fontSize=14;labelBackgroundColor=#FFFFFF;endArrow=open;" target="userrepo" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" edge="1" parent="1" source="prompt" style="html=1;rounded=0;strokeColor=#516176;fontSize=14;labelBackgroundColor=#FFFFFF;endArrow=open;" target="userrepo" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" edge="1" parent="1" source="prompt" style="html=1;rounded=0;strokeColor=#516176;fontSize=14;labelBackgroundColor=#FFFFFF;endArrow=open;" target="promptrepo" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" edge="1" parent="1" source="prompt" style="html=1;rounded=0;strokeColor=#516176;fontSize=14;labelBackgroundColor=#FFFFFF;endArrow=open;" target="other" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e8" edge="1" parent="1" source="promptrepo" style="html=1;rounded=0;strokeColor=#516176;fontSize=14;labelBackgroundColor=#FFFFFF;endArrow=open;" target="sort" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="520" y="474" />
+              <mxPoint x="915" y="474" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e9" edge="1" parent="1" source="userrepo" style="html=1;rounded=0;strokeColor=#516176;fontSize=14;labelBackgroundColor=#FFFFFF;endArrow=open;" target="db" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e10" edge="1" parent="1" source="promptrepo" style="html=1;rounded=0;strokeColor=#516176;fontSize=14;labelBackgroundColor=#FFFFFF;endArrow=open;" target="db" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e11" edge="1" parent="1" source="other" style="html=1;rounded=0;strokeColor=#516176;fontSize=14;labelBackgroundColor=#FFFFFF;endArrow=open;" target="db" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e12" edge="1" parent="1" source="db" style="html=1;rounded=0;strokeColor=#516176;fontSize=14;labelBackgroundColor=#FFFFFF;endArrow=open;" target="storage" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

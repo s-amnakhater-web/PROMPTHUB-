@@ -1,0 +1,37 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="page9" name="Database extension - version history">
+    <mxGraphModel dx="1664" dy="1377" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1040" pageHeight="525" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="prompt" parent="1" style="html=1;whiteSpace=wrap;fontSize=17;fontColor=#172534;strokeColor=#254568;fillColor=#EDF2F7;swimlane;rounded=0;startSize=34;horizontal=1;fontStyle=1;swimlaneFillColor=#FFFFFF;" value="prompts" vertex="1">
+          <mxGeometry height="175" width="245" x="55" y="105" as="geometry" />
+        </mxCell>
+        <mxCell id="prompt_body" parent="prompt" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;spacing=9;fontSize=16;fontColor=#172534;" value="PK id&lt;br&gt;FK owner_id&lt;br&gt;FK category_id&lt;br&gt;title, body, status" vertex="1">
+          <mxGeometry height="141" width="245" y="34" as="geometry" />
+        </mxCell>
+        <mxCell id="versions" parent="1" style="html=1;whiteSpace=wrap;fontSize=17;fontColor=#172534;strokeColor=#254568;fillColor=#E6F1EF;swimlane;rounded=0;startSize=34;horizontal=1;fontStyle=1;swimlaneFillColor=#FFFFFF;" value="prompt_versions" vertex="1">
+          <mxGeometry height="320" width="290" x="385" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="versions_body" parent="versions" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;spacing=9;fontSize=16;fontColor=#172534;" value="PK id&lt;br&gt;FK prompt_id&lt;br&gt;version_number&lt;br&gt;title&lt;br&gt;body&lt;br&gt;status&lt;br&gt;FK category_id&lt;br&gt;created_at" vertex="1">
+          <mxGeometry height="286" width="290" y="34" as="geometry" />
+        </mxCell>
+        <mxCell id="category" parent="1" style="html=1;whiteSpace=wrap;fontSize=17;fontColor=#172534;strokeColor=#254568;fillColor=#EDF2F7;swimlane;rounded=0;startSize=34;horizontal=1;fontStyle=1;swimlaneFillColor=#FFFFFF;" value="categories" vertex="1">
+          <mxGeometry height="115" width="235" x="750" y="105" as="geometry" />
+        </mxCell>
+        <mxCell id="category_body" parent="category" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;spacing=9;fontSize=16;fontColor=#172534;" value="PK id&lt;br&gt;name" vertex="1">
+          <mxGeometry height="81" width="235" y="34" as="geometry" />
+        </mxCell>
+        <mxCell id="note" parent="1" style="html=1;whiteSpace=wrap;fontSize=15;fontColor=#172534;strokeColor=#254568;fillColor=#E6F1EF;rounded=1;" value="UNIQUE(prompt_id, version_number)   |   prompt deletion cascades to history" vertex="1">
+          <mxGeometry height="55" width="640" x="200" y="420" as="geometry" />
+        </mxCell>
+        <mxCell id="e0" edge="1" parent="1" source="prompt" style="html=1;rounded=0;strokeColor=#516176;fontSize=14;labelBackgroundColor=#FFFFFF;endArrow=none;" target="versions" value="1 : 0..*">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="category" style="html=1;rounded=0;strokeColor=#516176;fontSize=14;labelBackgroundColor=#FFFFFF;endArrow=none;" target="versions" value="0..* : 1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

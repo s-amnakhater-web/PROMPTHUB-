@@ -1,0 +1,121 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="page4" name="Detailed repository classes">
+    <mxGraphModel dx="1451" dy="792" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1140" pageHeight="830" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="auth" parent="1" style="html=1;whiteSpace=wrap;fontSize=15;fontColor=#172534;strokeColor=#254568;fillColor=#EDF2F7;swimlane;rounded=0;startSize=34;horizontal=1;fontStyle=1;swimlaneFillColor=#FFFFFF;" value="Auth Blueprint (module)" vertex="1">
+          <mxGeometry height="110" width="290" x="50" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="auth_body" parent="auth" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;spacing=9;fontSize=14;fontColor=#172534;" value="+ register()&lt;br&gt;+ login()&lt;br&gt;+ logout()" vertex="1">
+          <mxGeometry height="76" width="290" y="34" as="geometry" />
+        </mxCell>
+        <mxCell id="ctl" parent="1" style="html=1;whiteSpace=wrap;fontSize=15;fontColor=#172534;strokeColor=#254568;fillColor=#EDF2F7;swimlane;rounded=0;startSize=34;horizontal=1;fontStyle=1;swimlaneFillColor=#FFFFFF;" value="Prompts Blueprint (module)" vertex="1">
+          <mxGeometry height="130" width="340" x="400" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="ctl_body" parent="ctl" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;spacing=9;fontSize=14;fontColor=#172534;" value="+ editor() / library() / workbench()&lt;br&gt;+ fork_prompt() / duplicate_prompt()&lt;br&gt;+ prompt_history() / rename_collection()" vertex="1">
+          <mxGeometry height="96" width="340" y="34" as="geometry" />
+        </mxCell>
+        <mxCell id="db" parent="1" style="html=1;whiteSpace=wrap;fontSize=15;fontColor=#172534;strokeColor=#254568;fillColor=#EDF2F7;swimlane;rounded=0;startSize=34;horizontal=1;fontStyle=1;swimlaneFillColor=#FFFFFF;" value="Database module" vertex="1">
+          <mxGeometry height="120" width="270" x="820" y="655" as="geometry" />
+        </mxCell>
+        <mxCell id="db_body" parent="db" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;spacing=9;fontSize=14;fontColor=#172534;" value="+ get_db()&lt;br&gt;+ init_db()&lt;br&gt;+ close_db()" vertex="1">
+          <mxGeometry height="86" width="270" y="34" as="geometry" />
+        </mxCell>
+        <mxCell id="user" parent="1" style="html=1;whiteSpace=wrap;fontSize=15;fontColor=#172534;strokeColor=#254568;fillColor=#EDF2F7;swimlane;rounded=0;startSize=34;horizontal=1;fontStyle=1;swimlaneFillColor=#FFFFFF;" value="UserRepository" vertex="1">
+          <mxGeometry height="180" width="315" x="45" y="210" as="geometry" />
+        </mxCell>
+        <mxCell id="user_body" parent="user" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;spacing=9;fontSize=14;fontColor=#172534;" value="+ find_by_email(email)&lt;br&gt;+ create(name, email, password_hash)&lt;br&gt;+ find_profile(user_id)&lt;br&gt;+ update_profile(user_id, name, biography)&lt;br&gt;+ is_admin(user_id)" vertex="1">
+          <mxGeometry height="146" width="315" y="34" as="geometry" />
+        </mxCell>
+        <mxCell id="prompt" parent="1" style="html=1;whiteSpace=wrap;fontSize=15;fontColor=#172534;strokeColor=#254568;fillColor=#EDF2F7;swimlane;rounded=0;startSize=34;horizontal=1;fontStyle=1;swimlaneFillColor=#FFFFFF;" value="PromptRepository" vertex="1">
+          <mxGeometry height="300" width="330" x="410" y="210" as="geometry" />
+        </mxCell>
+        <mxCell id="prompt_body" parent="prompt" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;spacing=9;fontSize=14;fontColor=#172534;" value="+ get_categories() / category_exists()&lt;br&gt;+ find_by_id() / find_by_owner()&lt;br&gt;+ find_visible() / search()&lt;br&gt;+ create() / update() / delete()&lt;br&gt;+ get_tags() / save_tags()&lt;br&gt;+ copy_prompt(prompt_id, owner_id, title)" vertex="1">
+          <mxGeometry height="266" width="330" y="34" as="geometry" />
+        </mxCell>
+        <mxCell id="comm" parent="1" style="html=1;whiteSpace=wrap;fontSize=15;fontColor=#172534;strokeColor=#254568;fillColor=#EDF2F7;swimlane;rounded=0;startSize=34;horizontal=1;fontStyle=1;swimlaneFillColor=#FFFFFF;" value="CommunityRepository" vertex="1">
+          <mxGeometry height="280" width="320" x="775" y="210" as="geometry" />
+        </mxCell>
+        <mxCell id="comm_body" parent="comm" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;spacing=9;fontSize=14;fontColor=#172534;" value="+ rate() / bookmark()&lt;br&gt;+ remove_bookmark()&lt;br&gt;+ find_pending_report() / create_report()&lt;br&gt;+ get_reports() / moderate()&lt;br&gt;+ get_bookmarks()&lt;br&gt;+ get_collection_items()" vertex="1">
+          <mxGeometry height="246" width="320" y="34" as="geometry" />
+        </mxCell>
+        <mxCell id="coll" parent="1" style="html=1;whiteSpace=wrap;fontSize=15;fontColor=#172534;strokeColor=#254568;fillColor=#EDF2F7;swimlane;rounded=0;startSize=34;horizontal=1;fontStyle=1;swimlaneFillColor=#FFFFFF;" value="CollectionRepository" vertex="1">
+          <mxGeometry height="225" width="315" x="45" y="460" as="geometry" />
+        </mxCell>
+        <mxCell id="coll_body" parent="coll" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;spacing=9;fontSize=14;fontColor=#172534;" value="+ create() / delete()&lt;br&gt;+ find_by_user() / find_valid_item()&lt;br&gt;+ add_item() / remove_item()&lt;br&gt;+ rename(collection_id, user_id, name)" vertex="1">
+          <mxGeometry height="191" width="315" y="34" as="geometry" />
+        </mxCell>
+        <mxCell id="version" parent="1" style="html=1;whiteSpace=wrap;fontSize=15;fontColor=#172534;strokeColor=#254568;fillColor=#EDF2F7;swimlane;rounded=0;startSize=34;horizontal=1;fontStyle=1;swimlaneFillColor=#FFFFFF;" value="VersionRepository" vertex="1">
+          <mxGeometry height="110" width="330" x="410" y="565" as="geometry" />
+        </mxCell>
+        <mxCell id="version_body" parent="version" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;spacing=9;fontSize=14;fontColor=#172534;" value="+ save(db, prompt_id)&lt;br&gt;+ find_by_prompt(prompt_id)" vertex="1">
+          <mxGeometry height="76" width="330" y="34" as="geometry" />
+        </mxCell>
+        <mxCell id="e0" edge="1" parent="1" source="auth" style="html=1;rounded=0;strokeColor=#516176;fontSize=14;labelBackgroundColor=#FFFFFF;endArrow=open;dashed=1;" target="user" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="ctl" style="html=1;rounded=0;strokeColor=#516176;fontSize=14;labelBackgroundColor=#FFFFFF;endArrow=open;dashed=1;" target="user" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" edge="1" parent="1" source="ctl" style="html=1;rounded=0;strokeColor=#516176;fontSize=14;labelBackgroundColor=#FFFFFF;endArrow=open;dashed=1;" target="prompt" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" edge="1" parent="1" source="ctl" style="html=1;rounded=0;strokeColor=#516176;fontSize=14;labelBackgroundColor=#FFFFFF;endArrow=open;dashed=1;" target="comm" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" edge="1" parent="1" source="ctl" style="html=1;rounded=0;strokeColor=#516176;fontSize=14;labelBackgroundColor=#FFFFFF;endArrow=open;dashed=1;" target="coll" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="375" y="185" />
+              <mxPoint x="375" y="570" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e5" edge="1" parent="1" source="ctl" style="html=1;rounded=0;strokeColor=#516176;fontSize=14;labelBackgroundColor=#FFFFFF;endArrow=open;dashed=1;" target="version" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="755" y="185" />
+              <mxPoint x="755" y="620" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e6" edge="1" parent="1" source="user" style="html=1;rounded=0;strokeColor=#516176;fontSize=14;labelBackgroundColor=#FFFFFF;endArrow=open;dashed=1;" target="db" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="28" y="405" />
+              <mxPoint x="28" y="790" />
+              <mxPoint x="950" y="790" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e7" edge="1" parent="1" source="prompt" style="html=1;rounded=0;strokeColor=#516176;fontSize=14;labelBackgroundColor=#FFFFFF;endArrow=open;dashed=1;" target="db" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="755" y="525" />
+              <mxPoint x="755" y="700" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e8" edge="1" parent="1" source="comm" style="html=1;rounded=0;strokeColor=#516176;fontSize=14;labelBackgroundColor=#FFFFFF;endArrow=open;dashed=1;" target="db" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="945" y="550" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e9" edge="1" parent="1" source="coll" style="html=1;rounded=0;strokeColor=#516176;fontSize=14;labelBackgroundColor=#FFFFFF;endArrow=open;dashed=1;" target="db" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="220" y="740" />
+              <mxPoint x="800" y="740" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e10" edge="1" parent="1" source="version" style="html=1;rounded=0;strokeColor=#516176;fontSize=14;labelBackgroundColor=#FFFFFF;endArrow=open;dashed=1;" target="db" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

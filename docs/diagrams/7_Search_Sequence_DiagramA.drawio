@@ -1,0 +1,136 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="page7" name="Updated sequence - library search">
+    <mxGraphModel dx="1184" dy="646" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1140" pageHeight="680" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="u" parent="1" style="html=1;whiteSpace=wrap;fontSize=15;fontColor=#172534;strokeColor=#254568;fillColor=#EDF2F7;rounded=1;" value="Visitor" vertex="1">
+          <mxGeometry height="65" width="159.46666666666667" x="56.93333333333334" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="line_u" parent="1" style="shape=line;direction=south;dashed=1;strokeColor=#8A9AA8;" value="" vertex="1">
+          <mxGeometry height="540" x="136.66666666666669" y="95" as="geometry" />
+        </mxCell>
+        <mxCell id="ui" parent="1" style="html=1;whiteSpace=wrap;fontSize=15;fontColor=#172534;strokeColor=#254568;fillColor=#EDF2F7;rounded=1;" value="Library" vertex="1">
+          <mxGeometry height="65" width="159.46666666666667" x="230.26666666666665" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="line_ui" parent="1" style="shape=line;direction=south;dashed=1;strokeColor=#8A9AA8;" value="" vertex="1">
+          <mxGeometry height="540" x="310" y="95" as="geometry" />
+        </mxCell>
+        <mxCell id="c" parent="1" style="html=1;whiteSpace=wrap;fontSize=15;fontColor=#172534;strokeColor=#254568;fillColor=#EDF2F7;rounded=1;" value="Prompts Blueprint" vertex="1">
+          <mxGeometry height="65" width="159.46666666666667" x="403.6" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="line_c" parent="1" style="shape=line;direction=south;dashed=1;strokeColor=#8A9AA8;" value="" vertex="1">
+          <mxGeometry height="540" x="483.33333333333337" y="95" as="geometry" />
+        </mxCell>
+        <mxCell id="r" parent="1" style="html=1;whiteSpace=wrap;fontSize=15;fontColor=#172534;strokeColor=#254568;fillColor=#EDF2F7;rounded=1;" value="PromptRepository" vertex="1">
+          <mxGeometry height="65" width="159.46666666666667" x="576.9333333333334" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="line_r" parent="1" style="shape=line;direction=south;dashed=1;strokeColor=#8A9AA8;" value="" vertex="1">
+          <mxGeometry height="540" x="656.6666666666667" y="95" as="geometry" />
+        </mxCell>
+        <mxCell id="s" parent="1" style="html=1;whiteSpace=wrap;fontSize=15;fontColor=#172534;strokeColor=#254568;fillColor=#EDF2F7;rounded=1;" value="SortContext /&lt;br&gt;SortStrategy" vertex="1">
+          <mxGeometry height="65" width="159.46666666666667" x="750.2666666666667" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="line_s" parent="1" style="shape=line;direction=south;dashed=1;strokeColor=#8A9AA8;" value="" vertex="1">
+          <mxGeometry height="540" x="830" y="95" as="geometry" />
+        </mxCell>
+        <mxCell id="db" parent="1" style="html=1;whiteSpace=wrap;fontSize=15;fontColor=#172534;strokeColor=#254568;fillColor=#EDF2F7;rounded=1;" value="SQLite" vertex="1">
+          <mxGeometry height="65" width="159.46666666666667" x="923.6" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="line_db" parent="1" style="shape=line;direction=south;dashed=1;strokeColor=#8A9AA8;" value="" vertex="1">
+          <mxGeometry height="540" x="1003.3333333333334" y="95" as="geometry" />
+        </mxCell>
+        <mxCell id="m0a" parent="1" style="opacity=0;" value="" vertex="1">
+          <mxGeometry x="136.66666666666669" y="133" as="geometry" />
+        </mxCell>
+        <mxCell id="m0b" parent="1" style="opacity=0;" value="" vertex="1">
+          <mxGeometry x="310" y="133" as="geometry" />
+        </mxCell>
+        <mxCell id="m1a" parent="1" style="opacity=0;" value="" vertex="1">
+          <mxGeometry x="310" y="184" as="geometry" />
+        </mxCell>
+        <mxCell id="m1b" parent="1" style="opacity=0;" value="" vertex="1">
+          <mxGeometry x="483.33333333333337" y="184" as="geometry" />
+        </mxCell>
+        <mxCell id="m2a" parent="1" style="opacity=0;" value="" vertex="1">
+          <mxGeometry x="483.33333333333337" y="235" as="geometry" />
+        </mxCell>
+        <mxCell id="m2b" parent="1" style="opacity=0;" value="" vertex="1">
+          <mxGeometry x="656.6666666666667" y="235" as="geometry" />
+        </mxCell>
+        <mxCell id="m3a" parent="1" style="opacity=0;" value="" vertex="1">
+          <mxGeometry x="656.6666666666667" y="286" as="geometry" />
+        </mxCell>
+        <mxCell id="m3b" parent="1" style="opacity=0;" value="" vertex="1">
+          <mxGeometry x="830" y="286" as="geometry" />
+        </mxCell>
+        <mxCell id="m4a" parent="1" style="opacity=0;" value="" vertex="1">
+          <mxGeometry x="830" y="337" as="geometry" />
+        </mxCell>
+        <mxCell id="m4b" parent="1" style="opacity=0;" value="" vertex="1">
+          <mxGeometry x="656.6666666666667" y="337" as="geometry" />
+        </mxCell>
+        <mxCell id="m5a" parent="1" style="opacity=0;" value="" vertex="1">
+          <mxGeometry x="656.6666666666667" y="388" as="geometry" />
+        </mxCell>
+        <mxCell id="m5b" parent="1" style="opacity=0;" value="" vertex="1">
+          <mxGeometry x="1003.3333333333334" y="388" as="geometry" />
+        </mxCell>
+        <mxCell id="m6a" parent="1" style="opacity=0;" value="" vertex="1">
+          <mxGeometry x="1003.3333333333334" y="439" as="geometry" />
+        </mxCell>
+        <mxCell id="m6b" parent="1" style="opacity=0;" value="" vertex="1">
+          <mxGeometry x="656.6666666666667" y="439" as="geometry" />
+        </mxCell>
+        <mxCell id="m7a" parent="1" style="opacity=0;" value="" vertex="1">
+          <mxGeometry x="656.6666666666667" y="490" as="geometry" />
+        </mxCell>
+        <mxCell id="m7b" parent="1" style="opacity=0;" value="" vertex="1">
+          <mxGeometry x="483.33333333333337" y="490" as="geometry" />
+        </mxCell>
+        <mxCell id="m8a" parent="1" style="opacity=0;" value="" vertex="1">
+          <mxGeometry x="483.33333333333337" y="541" as="geometry" />
+        </mxCell>
+        <mxCell id="m8b" parent="1" style="opacity=0;" value="" vertex="1">
+          <mxGeometry x="310" y="541" as="geometry" />
+        </mxCell>
+        <mxCell id="m9a" parent="1" style="opacity=0;" value="" vertex="1">
+          <mxGeometry x="310" y="592" as="geometry" />
+        </mxCell>
+        <mxCell id="m9b" parent="1" style="opacity=0;" value="" vertex="1">
+          <mxGeometry x="136.66666666666669" y="592" as="geometry" />
+        </mxCell>
+        <mxCell id="e0" edge="1" parent="1" source="m0a" style="html=1;rounded=0;strokeColor=#516176;fontSize=14;labelBackgroundColor=#FFFFFF;endArrow=open;" target="m0b" value="Choose query and sort">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="m1a" style="html=1;rounded=0;strokeColor=#516176;fontSize=14;labelBackgroundColor=#FFFFFF;endArrow=open;" target="m1b" value="GET /library">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" edge="1" parent="1" source="m2a" style="html=1;rounded=0;strokeColor=#516176;fontSize=14;labelBackgroundColor=#FFFFFF;endArrow=open;" target="m2b" value="search(q, category, tag, sort)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" edge="1" parent="1" source="m3a" style="html=1;rounded=0;strokeColor=#516176;fontSize=14;labelBackgroundColor=#FFFFFF;endArrow=open;" target="m3b" value="order_by()">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" edge="1" parent="1" source="m4a" style="html=1;rounded=0;strokeColor=#516176;fontSize=14;labelBackgroundColor=#FFFFFF;endArrow=open;dashed=1;" target="m4b" value="Approved ordering">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" edge="1" parent="1" source="m5a" style="html=1;rounded=0;strokeColor=#516176;fontSize=14;labelBackgroundColor=#FFFFFF;endArrow=open;" target="m5b" value="Search visible published prompts">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" edge="1" parent="1" source="m6a" style="html=1;rounded=0;strokeColor=#516176;fontSize=14;labelBackgroundColor=#FFFFFF;endArrow=open;dashed=1;" target="m6b" value="Matches and tags">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" edge="1" parent="1" source="m7a" style="html=1;rounded=0;strokeColor=#516176;fontSize=14;labelBackgroundColor=#FFFFFF;endArrow=open;dashed=1;" target="m7b" value="Rows, tags">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e8" edge="1" parent="1" source="m8a" style="html=1;rounded=0;strokeColor=#516176;fontSize=14;labelBackgroundColor=#FFFFFF;endArrow=open;dashed=1;" target="m8b" value="Render library">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e9" edge="1" parent="1" source="m9a" style="html=1;rounded=0;strokeColor=#516176;fontSize=14;labelBackgroundColor=#FFFFFF;endArrow=open;dashed=1;" target="m9b" value="Show sorted results">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

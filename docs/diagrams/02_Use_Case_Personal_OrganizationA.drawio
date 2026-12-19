@@ -1,0 +1,28 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="page2" name="Use cases - personal organization">
+    <mxGraphModel dx="1030" dy="562" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1040" pageHeight="490" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="system" parent="1" style="html=1;whiteSpace=wrap;fontSize=16;fontColor=#172534;strokeColor=#254568;fillColor=white;fillColor=none;verticalAlign=top;fontStyle=1;" value="PromptHub" vertex="1">
+          <mxGeometry height="385" width="720" x="250" y="55" as="geometry" />
+        </mxCell>
+        <mxCell id="member" parent="1" style="html=1;whiteSpace=wrap;fontSize=16;fontColor=#172534;strokeColor=#254568;fillColor=#EDF2F7;shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;" value="Member" vertex="1">
+          <mxGeometry height="130" width="135" x="65" y="190" as="geometry" />
+        </mxCell>
+        <mxCell id="hist" parent="1" style="html=1;whiteSpace=wrap;fontSize=19;fontColor=#172534;strokeColor=#254568;fillColor=#E6F1EF;ellipse;" value="UC-23  View version history" vertex="1">
+          <mxGeometry height="90" width="460" x="395" y="120" as="geometry" />
+        </mxCell>
+        <mxCell id="rename" parent="1" style="html=1;whiteSpace=wrap;fontSize=19;fontColor=#172534;strokeColor=#254568;fillColor=#E6F1EF;ellipse;" value="UC-24  Rename collection" vertex="1">
+          <mxGeometry height="90" width="460" x="395" y="285" as="geometry" />
+        </mxCell>
+        <mxCell id="e0" edge="1" parent="1" source="member" style="html=1;rounded=0;strokeColor=#516176;fontSize=14;labelBackgroundColor=#FFFFFF;endArrow=none;" target="hist" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="member" style="html=1;rounded=0;strokeColor=#516176;fontSize=14;labelBackgroundColor=#FFFFFF;endArrow=none;" target="rename" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

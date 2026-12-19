@@ -1,0 +1,40 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="page1" name="Use cases - prompt reuse">
+    <mxGraphModel dx="1030" dy="562" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1040" pageHeight="600" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="system" parent="1" style="html=1;whiteSpace=wrap;fontSize=16;fontColor=#172534;strokeColor=#254568;fillColor=white;fillColor=none;verticalAlign=top;fontStyle=1;" value="PromptHub" vertex="1">
+          <mxGeometry height="485" width="730" x="245" y="55" as="geometry" />
+        </mxCell>
+        <mxCell id="visitor" parent="1" style="html=1;whiteSpace=wrap;fontSize=16;fontColor=#172534;strokeColor=#254568;fillColor=#EDF2F7;shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;" value="Visitor" vertex="1">
+          <mxGeometry height="130" width="130" x="55" y="105" as="geometry" />
+        </mxCell>
+        <mxCell id="member" parent="1" style="html=1;whiteSpace=wrap;fontSize=16;fontColor=#172534;strokeColor=#254568;fillColor=#EDF2F7;shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;" value="Member" vertex="1">
+          <mxGeometry height="130" width="130" x="55" y="345" as="geometry" />
+        </mxCell>
+        <mxCell id="export" parent="1" style="html=1;whiteSpace=wrap;fontSize=19;fontColor=#172534;strokeColor=#254568;fillColor=#E6F1EF;ellipse;" value="UC-22  Export prompt as TXT" vertex="1">
+          <mxGeometry height="86" width="430" x="410" y="120" as="geometry" />
+        </mxCell>
+        <mxCell id="fork" parent="1" style="html=1;whiteSpace=wrap;fontSize=19;fontColor=#172534;strokeColor=#254568;fillColor=#E6F1EF;ellipse;" value="UC-21  Fork published prompt" vertex="1">
+          <mxGeometry height="86" width="430" x="410" y="250" as="geometry" />
+        </mxCell>
+        <mxCell id="duplicate" parent="1" style="html=1;whiteSpace=wrap;fontSize=19;fontColor=#172534;strokeColor=#254568;fillColor=#E6F1EF;ellipse;" value="UC-25  Duplicate personal prompt" vertex="1">
+          <mxGeometry height="86" width="430" x="410" y="380" as="geometry" />
+        </mxCell>
+        <mxCell id="e0" edge="1" parent="1" source="visitor" style="html=1;rounded=0;strokeColor=#516176;fontSize=14;labelBackgroundColor=#FFFFFF;endArrow=none;" target="export" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="member" style="html=1;rounded=0;strokeColor=#516176;fontSize=14;labelBackgroundColor=#FFFFFF;endArrow=none;" target="export" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" edge="1" parent="1" source="member" style="html=1;rounded=0;strokeColor=#516176;fontSize=14;labelBackgroundColor=#FFFFFF;endArrow=none;" target="fork" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" edge="1" parent="1" source="member" style="html=1;rounded=0;strokeColor=#516176;fontSize=14;labelBackgroundColor=#FFFFFF;endArrow=none;" target="duplicate" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
