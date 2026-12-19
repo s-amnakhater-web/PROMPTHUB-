@@ -8,15 +8,14 @@ from flask import (
     redirect, session, flash
 )
 
-from werkzeug.security import (
-    generate_password_hash,
-    check_password_hash
-)
+from patterns.password_adapter import WerkzeugPasswordAdapter
 
 from repositories.user_repository import UserRepository
 
 
 auth = Blueprint("auth", __name__)
+
+password_service = WerkzeugPasswordAdapter()
 
 
 # Login protection
@@ -70,7 +69,7 @@ def register():
                 UserRepository.create(
                     name,
                     email,
-                    generate_password_hash(password)
+                    password_service.hash_password(password)
                 )
 
                 flash("Account created successfully.")
@@ -106,7 +105,7 @@ def login():
 
         user = UserRepository.find_by_email(email)
 
-        if user and check_password_hash(
+        if user and password_service.verify_password(
             user["password_hash"], password
         ):
 

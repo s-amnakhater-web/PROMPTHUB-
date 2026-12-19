@@ -1,0 +1,9 @@
+[run]
+source =
+    src/controllers
+    src/repositories
+
+[report]
+show_missing = True
+fail_under = 80
+precision = 2

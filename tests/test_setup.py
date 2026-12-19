@@ -35,21 +35,29 @@ class BaseTest(unittest.TestCase):
 
         self.db = MagicMock()
 
-        self.auth_db = patch(
-            "controllers.auth.get_db",
-            return_value=self.db
-        )
+        import importlib
 
-        self.prompt_db = patch(
-            "controllers.prompts.get_db",
-            return_value=self.db
-        )
+        modules = [
+            "controllers.auth",
+            "controllers.prompts",
+            "repositories.user_repository",
+            "repositories.prompt_repository",
+            "repositories.community_repository",
+            "repositories.collection_repository",
+            "repositories.version_repository",
+            "models.variables"
+        ]
 
-        self.auth_db.start()
-        self.prompt_db.start()
+        for name in modules:
+            module = importlib.import_module(name)
 
-        self.addCleanup(self.auth_db.stop)
-        self.addCleanup(self.prompt_db.stop)
+            if hasattr(module, "get_db"):
+                patcher = patch(
+                    name + ".get_db",
+                    return_value=self.db
+                )
+                patcher.start()
+                self.addCleanup(patcher.stop)
 
     def login_user(self):
 

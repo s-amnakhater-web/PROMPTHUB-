@@ -1,6 +1,6 @@
 import sqlite3
 from pathlib import Path
-from flask import g
+from flask import g, current_app
 
 
 DB_PATH = Path(__file__).resolve().parent.parent / "prompthub.db"
@@ -8,7 +8,7 @@ DB_PATH = Path(__file__).resolve().parent.parent / "prompthub.db"
 
 def get_db():
     if "db" not in g:
-        g.db = sqlite3.connect(DB_PATH)
+        g.db = sqlite3.connect(current_app.config.get("DATABASE", DB_PATH))
         g.db.row_factory = sqlite3.Row
         g.db.execute("PRAGMA foreign_keys = ON")
 

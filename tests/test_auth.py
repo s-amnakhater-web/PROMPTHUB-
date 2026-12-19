@@ -31,7 +31,7 @@ class AuthTests(BaseTest):
 
     # UT-02: Incorrect password
 
-    @patch("controllers.auth.check_password_hash",
+    @patch("patterns.password_adapter.check_password_hash",
            return_value=False)
     def test_wrong_password(self, mock_password):
 

@@ -1,21 +1,18 @@
 import os
-import secrets
 
 from flask import Flask, session, redirect, url_for
 
+from config import CONFIGS
 from controllers.auth import auth
 from controllers.prompts import prompts
 from models.database import close_db, init_db
 
 
-def create_app(test_config=None):
+def create_app(config_name="production", test_config=None):
 
     app = Flask(__name__)
 
-    app.secret_key = (
-        os.environ.get("SECRET_KEY")
-        or secrets.token_hex(32)
-    )
+    app.config.from_object(CONFIGS[config_name])
 
     if test_config is not None:
         app.config.update(test_config)
@@ -32,19 +29,12 @@ def create_app(test_config=None):
     def home():
 
         if session.get("user_id"):
-            return redirect(
-                url_for("prompts.dashboard")
-            )
+            return redirect(url_for("prompts.dashboard"))
 
-        return redirect(
-            url_for("prompts.library")
-        )
+        return redirect(url_for("prompts.library"))
 
     return app
 
 
-app = create_app()
-
-
 if __name__ == "__main__":
-    app.run(debug=False)
+    create_app("development").run()

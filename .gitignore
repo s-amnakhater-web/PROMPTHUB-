@@ -19,3 +19,10 @@ htmlcov/
 
 .vscode/
 .DS_Store
+# Testing artifacts
+.coverage
+.coverage.*
+.pytest_cache/
+htmlcov/
+coverage.xml
+prompthub_test.db
