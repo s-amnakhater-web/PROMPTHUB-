@@ -9,6 +9,7 @@ from models.variables import (
     extract_variables, save_variables, get_variables
 )
 
+
 prompts = Blueprint("prompts", __name__)
 
 
@@ -31,6 +32,7 @@ def get_prompt(prompt_id, owner=False):
         abort(404)
 
     if owner:
+
         if row["owner_id"] != session.get("user_id"):
             abort(403)
 
@@ -64,7 +66,10 @@ def save_tags(db, prompt_id, text):
         (prompt_id,)
     )
 
-    tags = {t.strip().lower() for t in text.split(",") if t.strip()}
+    tags = {
+        t.strip().lower()
+        for t in text.split(",") if t.strip()
+    }
 
     for tag in tags:
 
@@ -122,6 +127,7 @@ def profile():
                 """, (name, bio, uid))
 
             session["user_name"] = name
+
             flash("Profile updated.")
             return redirect("/profile")
 
@@ -150,7 +156,7 @@ def dashboard():
     return render_template("dashboard.html", rows=rows)
 
 
-# Create and edit prompts
+# Create and edit
 
 @prompts.route("/new", methods=["GET", "POST"])
 @login_required
@@ -172,6 +178,7 @@ def editor(prompt_id=None):
 
     tags = get_tags(prompt_id) if row else ""
     variables = get_variables(db, prompt_id) if row else []
+
     error = ""
 
     if request.method == "POST":
@@ -200,7 +207,7 @@ def editor(prompt_id=None):
         except ValueError:
             error = "Invalid variable. Use {{topic}}."
 
-        valid_category = db.execute(
+        valid = db.execute(
             "SELECT id FROM categories WHERE id = ?",
             (category,)
         ).fetchone()
@@ -211,7 +218,7 @@ def editor(prompt_id=None):
         elif not title or not body or len(title) > 200:
             flash("Enter a valid title and template.")
 
-        elif not valid_category or status not in ("draft", "published"):
+        elif not valid or status not in ("draft", "published"):
             flash("Invalid category or status.")
 
         else:
@@ -222,8 +229,8 @@ def editor(prompt_id=None):
 
                     db.execute("""
                         UPDATE prompts
-                        SET title = ?, body = ?, status = ?,
-                            category_id = ?
+                        SET title = ?, body = ?,
+                            status = ?, category_id = ?
                         WHERE id = ? AND owner_id = ?
                     """, (
                         title, body, status, category,
@@ -244,9 +251,11 @@ def editor(prompt_id=None):
                     prompt_id = cursor.lastrowid
 
                 save_tags(db, prompt_id, tags)
+
                 save_variables(db, prompt_id, body, form)
 
             flash("Prompt saved successfully.")
+
             return redirect("/dashboard")
 
     return render_template(
@@ -266,6 +275,7 @@ def editor(prompt_id=None):
 def delete(prompt_id):
 
     get_prompt(prompt_id, True)
+
     db = get_db()
 
     with db:
@@ -275,10 +285,11 @@ def delete(prompt_id):
         """, (prompt_id, session["user_id"]))
 
     flash("Prompt deleted.")
+
     return redirect("/dashboard")
 
 
-# Library, search, filters and sorting
+# Library
 
 @prompts.route("/library")
 def library():
@@ -305,10 +316,11 @@ def library():
 
                (SELECT GROUP_CONCAT(t.name, ', ')
                 FROM tags t
-                JOIN prompt_tags pt ON pt.tag_id = t.id
+                JOIN prompt_tags pt ON t.id = pt.tag_id
                 WHERE pt.prompt_id = p.id) AS tags
 
         FROM prompts p
+
         JOIN categories c ON c.id = p.category_id
         JOIN users u ON u.id = p.owner_id
         LEFT JOIN ratings r ON r.prompt_id = p.id
@@ -316,17 +328,21 @@ def library():
         WHERE p.status = 'published'
         AND p.is_hidden = 0
 
-        AND (p.title LIKE ? OR p.body LIKE ?
-        OR EXISTS (
-            SELECT 1 FROM prompt_tags pt
-            JOIN tags t ON t.id = pt.tag_id
-            WHERE pt.prompt_id = p.id AND t.name LIKE ?
-        ))
+        AND (
+            p.title LIKE ? OR p.body LIKE ?
+            OR EXISTS (
+                SELECT 1 FROM prompt_tags pt
+                JOIN tags t ON t.id = pt.tag_id
+                WHERE pt.prompt_id = p.id
+                AND t.name LIKE ?
+            )
+        )
     """
 
     params = [f"%{q}%"] * 3
 
     if category is not None:
+
         sql += " AND p.category_id = ?"
         params.append(category)
 
@@ -336,7 +352,8 @@ def library():
             AND EXISTS (
                 SELECT 1 FROM prompt_tags pt
                 JOIN tags t ON t.id = pt.tag_id
-                WHERE pt.prompt_id = p.id AND t.name = ?
+                WHERE pt.prompt_id = p.id
+                AND t.name = ?
             )
         """
 
@@ -347,11 +364,11 @@ def library():
     rows = db.execute(sql, params).fetchall()
 
     tags = db.execute("""
-        SELECT DISTINCT t.name
-        FROM tags t
+        SELECT DISTINCT t.name FROM tags t
         JOIN prompt_tags pt ON pt.tag_id = t.id
         JOIN prompts p ON p.id = pt.prompt_id
-        WHERE p.status = 'published' AND p.is_hidden = 0
+        WHERE p.status = 'published'
+        AND p.is_hidden = 0
         ORDER BY t.name
     """).fetchall()
 
@@ -367,13 +384,12 @@ def library():
     )
 
 
-# Workbench
+# Workbench and draft privacy
 
 def get_visible_prompt(prompt_id):
 
     row = get_db().execute("""
-        SELECT p.*,
-               u.name AS author_name,
+        SELECT p.*, u.name AS author_name,
                c.name AS category_name,
                ROUND(AVG(r.score), 1) AS average_rating,
                COUNT(r.id) AS rating_count
@@ -381,9 +397,7 @@ def get_visible_prompt(prompt_id):
         FROM prompts p
 
         JOIN users u ON u.id = p.owner_id
-
         JOIN categories c ON c.id = p.category_id
-
         LEFT JOIN ratings r ON r.prompt_id = p.id
 
         WHERE p.id = ?
@@ -398,10 +412,7 @@ def get_visible_prompt(prompt_id):
         )
 
         GROUP BY p.id
-    """, (
-        prompt_id,
-        session.get("user_id")
-    )).fetchone()
+    """, (prompt_id, session.get("user_id"))).fetchone()
 
     if not row:
         abort(404)
@@ -431,7 +442,9 @@ def prompt_variables(prompt_id):
     return {
         "variables": get_variables(get_db(), prompt_id)
     }
-# Ratings
+
+
+# Rating
 
 @prompts.route("/rate/<int:prompt_id>", methods=["POST"])
 @login_required
@@ -447,6 +460,7 @@ def rate_prompt(prompt_id):
     db = get_db()
 
     with db:
+
         db.execute("""
             INSERT INTO ratings(user_id, prompt_id, score)
             VALUES (?, ?, ?)
@@ -455,6 +469,7 @@ def rate_prompt(prompt_id):
         """, (session["user_id"], prompt_id, score))
 
     flash("Rating saved.")
+
     return redirect(f"/workbench/{prompt_id}")
 
 
@@ -465,19 +480,23 @@ def rate_prompt(prompt_id):
 def bookmark_prompt(prompt_id):
 
     get_prompt(prompt_id)
+
     db = get_db()
 
     with db:
-        db.execute("""
+
+        cursor = db.execute("""
             INSERT OR IGNORE INTO bookmarks(user_id, prompt_id)
             VALUES (?, ?)
         """, (session["user_id"], prompt_id))
 
-    flash("Prompt bookmarked.")
+    flash("Bookmark saved." if cursor.rowcount
+          else "Already bookmarked.")
+
     return redirect(f"/workbench/{prompt_id}")
 
 
-# Report prompt
+# Report
 
 @prompts.route("/report/<int:prompt_id>", methods=["POST"])
 @login_required
@@ -486,7 +505,9 @@ def report_prompt(prompt_id):
     get_prompt(prompt_id)
 
     db = get_db()
+
     uid = session["user_id"]
+
     reason = request.form.get("reason", "").strip()
 
     existing = db.execute("""
@@ -496,14 +517,17 @@ def report_prompt(prompt_id):
     """, (uid, prompt_id)).fetchone()
 
     if not reason or len(reason) > 500:
-        flash("Enter a valid report reason.")
+
+        flash("Enter a valid reason.")
 
     elif existing:
-        flash("You already reported this prompt.")
+
+        flash("Already reported.")
 
     else:
 
         with db:
+
             db.execute("""
                 INSERT INTO reports(user_id, prompt_id, reason)
                 VALUES (?, ?, ?)
@@ -524,12 +548,13 @@ def bookmarks_page():
     uid = session["user_id"]
 
     bookmarks = db.execute("""
-        SELECT b.id AS bookmark_id, p.id AS prompt_id,
-               p.title, p.body
+        SELECT b.id AS bookmark_id,
+               p.id AS prompt_id, p.title, p.body
         FROM bookmarks b
         JOIN prompts p ON p.id = b.prompt_id
         WHERE b.user_id = ?
-        AND p.status = 'published' AND p.is_hidden = 0
+        AND p.status = 'published'
+        AND p.is_hidden = 0
     """, (uid,)).fetchall()
 
     collections = db.execute(
@@ -545,7 +570,8 @@ def bookmarks_page():
         JOIN bookmarks b ON b.id = ci.bookmark_id
         JOIN prompts p ON p.id = b.prompt_id
         WHERE c.user_id = ? AND b.user_id = ?
-        AND p.status = 'published' AND p.is_hidden = 0
+        AND p.status = 'published'
+        AND p.is_hidden = 0
     """, (uid, uid)).fetchall()
 
     return render_template(
@@ -568,11 +594,13 @@ def create_collection():
     description = request.form.get("description", "").strip()
 
     if not name or len(name) > 100:
-        flash("Enter a valid collection name.")
+
+        flash("Invalid collection name.")
 
     else:
 
         with db:
+
             cursor = db.execute("""
                 INSERT OR IGNORE INTO collections
                 (user_id, name, description)
@@ -585,7 +613,7 @@ def create_collection():
     return redirect("/bookmarks")
 
 
-# Add or remove collection items
+# Add and remove collection items
 
 @prompts.route("/collections/add", methods=["POST"])
 @prompts.route("/collections/remove", methods=["POST"])
@@ -614,22 +642,24 @@ def collection_item():
 
             get_prompt(valid["prompt_id"])
 
-            db.execute("""
+            cursor = db.execute("""
                 INSERT OR IGNORE INTO collection_items
                 (collection_id, bookmark_id)
                 VALUES (?, ?)
             """, (cid, bid))
 
-            flash("Added to collection.")
+            flash("Added to collection." if cursor.rowcount
+                  else "Already in collection.")
 
         else:
 
-            db.execute("""
+            cursor = db.execute("""
                 DELETE FROM collection_items
                 WHERE collection_id = ? AND bookmark_id = ?
             """, (cid, bid))
 
-            flash("Removed from collection.")
+            flash("Removed from collection." if cursor.rowcount
+                  else "Item not found.")
 
     return redirect("/bookmarks")
 
@@ -643,12 +673,17 @@ def remove_bookmark(bookmark_id):
     db = get_db()
 
     with db:
-        db.execute("""
+
+        cursor = db.execute("""
             DELETE FROM bookmarks
             WHERE id = ? AND user_id = ?
         """, (bookmark_id, session["user_id"]))
 
+    if not cursor.rowcount:
+        abort(404)
+
     flash("Bookmark removed.")
+
     return redirect("/bookmarks")
 
 
@@ -661,12 +696,17 @@ def delete_collection(collection_id):
     db = get_db()
 
     with db:
-        db.execute("""
+
+        cursor = db.execute("""
             DELETE FROM collections
             WHERE id = ? AND user_id = ?
         """, (collection_id, session["user_id"]))
 
+    if not cursor.rowcount:
+        abort(404)
+
     flash("Collection deleted.")
+
     return redirect("/bookmarks")
 
 
@@ -688,7 +728,10 @@ def admin_reports():
         ORDER BY r.id DESC
     """).fetchall()
 
-    return render_template("admin.html", reports=reports)
+    return render_template(
+        "admin.html",
+        reports=reports
+    )
 
 
 # Admin moderation
@@ -701,6 +744,7 @@ def moderate_report(report_id):
         abort(403)
 
     db = get_db()
+
     action = request.form.get("action")
 
     if action not in ("hide", "dismiss"):
@@ -730,4 +774,5 @@ def moderate_report(report_id):
             """, (report_id,))
 
     flash("Report reviewed.")
+
     return redirect("/admin/reports")
