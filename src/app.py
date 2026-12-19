@@ -8,30 +8,42 @@ from controllers.prompts import prompts
 from models.database import close_db, init_db
 
 
-app = Flask(__name__)
+def create_app(test_config=None):
 
-app.secret_key = (
-    os.environ.get("SECRET_KEY")
-    or secrets.token_hex(32)
-)
+    app = Flask(__name__)
 
-app.register_blueprint(auth)
-app.register_blueprint(prompts)
+    app.secret_key = (
+        os.environ.get("SECRET_KEY")
+        or secrets.token_hex(32)
+    )
 
-app.teardown_appcontext(close_db)
+    if test_config is not None:
+        app.config.update(test_config)
+
+    app.register_blueprint(auth)
+    app.register_blueprint(prompts)
+
+    app.teardown_appcontext(close_db)
+
+    with app.app_context():
+        init_db()
+
+    @app.route("/")
+    def home():
+
+        if session.get("user_id"):
+            return redirect(
+                url_for("prompts.dashboard")
+            )
+
+        return redirect(
+            url_for("prompts.library")
+        )
+
+    return app
 
 
-with app.app_context():
-    init_db()
-
-
-@app.route("/")
-def home():
-
-    if session.get("user_id"):
-        return redirect(url_for("prompts.dashboard"))
-
-    return redirect(url_for("prompts.library"))
+app = create_app()
 
 
 if __name__ == "__main__":

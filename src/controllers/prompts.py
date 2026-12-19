@@ -5,6 +5,7 @@ from flask import (
 
 from controllers.auth import login_required
 from models.database import get_db
+from repositories.prompt_repository import PromptRepository
 from models.variables import (
     extract_variables, save_variables, get_variables
 )
@@ -16,17 +17,12 @@ prompts = Blueprint("prompts", __name__)
 # Helper functions
 
 def get_categories():
-    return get_db().execute(
-        "SELECT * FROM categories ORDER BY name"
-    ).fetchall()
+    return PromptRepository.get_categories()
 
 
 def get_prompt(prompt_id, owner=False):
 
-    row = get_db().execute(
-        "SELECT * FROM prompts WHERE id = ?",
-        (prompt_id,)
-    ).fetchone()
+    row = PromptRepository.find_by_id(prompt_id)
 
     if not row:
         abort(404)
@@ -85,15 +81,7 @@ def save_tags(db, prompt_id, text):
 
 
 def get_tags(prompt_id):
-
-    rows = get_db().execute("""
-        SELECT t.name FROM tags t
-        JOIN prompt_tags pt ON t.id = pt.tag_id
-        WHERE pt.prompt_id = ?
-        ORDER BY t.name
-    """, (prompt_id,)).fetchall()
-
-    return ", ".join(r["name"] for r in rows)
+    return PromptRepository.get_tags(prompt_id)
 
 
 # Profile
@@ -142,16 +130,7 @@ def profile():
 @login_required
 def dashboard():
 
-    rows = get_db().execute("""
-        SELECT p.*, c.name AS category_name,
-               ROUND(AVG(r.score), 1) AS average_rating
-        FROM prompts p
-        JOIN categories c ON c.id = p.category_id
-        LEFT JOIN ratings r ON r.prompt_id = p.id
-        WHERE p.owner_id = ?
-        GROUP BY p.id
-        ORDER BY p.id DESC
-    """, (session["user_id"],)).fetchall()
+    rows = PromptRepository.find_by_owner(session["user_id"])
 
     return render_template("dashboard.html", rows=rows)
 
@@ -227,28 +206,17 @@ def editor(prompt_id=None):
 
                 if row:
 
-                    db.execute("""
-                        UPDATE prompts
-                        SET title = ?, body = ?,
-                            status = ?, category_id = ?
-                        WHERE id = ? AND owner_id = ?
-                    """, (
-                        title, body, status, category,
-                        prompt_id, session["user_id"]
-                    ))
+                    PromptRepository.update(
+                        db, prompt_id, session["user_id"],
+                        title, body, status, category
+                    )
 
                 else:
 
-                    cursor = db.execute("""
-                        INSERT INTO prompts
-                        (owner_id, title, body, status, category_id)
-                        VALUES (?, ?, ?, ?, ?)
-                    """, (
-                        session["user_id"], title,
+                    prompt_id = PromptRepository.create(
+                        db, session["user_id"], title,
                         body, status, category
-                    ))
-
-                    prompt_id = cursor.lastrowid
+                    )
 
                 save_tags(db, prompt_id, tags)
 
@@ -276,13 +244,7 @@ def delete(prompt_id):
 
     get_prompt(prompt_id, True)
 
-    db = get_db()
-
-    with db:
-        db.execute("""
-            DELETE FROM prompts
-            WHERE id = ? AND owner_id = ?
-        """, (prompt_id, session["user_id"]))
+    PromptRepository.delete(prompt_id, session["user_id"])
 
     flash("Prompt deleted.")
 

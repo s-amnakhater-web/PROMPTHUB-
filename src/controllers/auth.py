@@ -13,7 +13,7 @@ from werkzeug.security import (
     check_password_hash
 )
 
-from models.database import get_db
+from repositories.user_repository import UserRepository
 
 
 auth = Blueprint("auth", __name__)
@@ -66,21 +66,12 @@ def register():
 
         else:
 
-            db = get_db()
-
             try:
-
-                with db:
-
-                    db.execute("""
-                        INSERT INTO users
-                        (name, email, password_hash)
-                        VALUES (?, ?, ?)
-                    """, (
-                        name,
-                        email,
-                        generate_password_hash(password)
-                    ))
+                UserRepository.create(
+                    name,
+                    email,
+                    generate_password_hash(password)
+                )
 
                 flash("Account created successfully.")
 
@@ -113,10 +104,7 @@ def login():
 
         password = request.form.get("password", "")
 
-        user = get_db().execute("""
-            SELECT * FROM users
-            WHERE email = ?
-        """, (email,)).fetchone()
+        user = UserRepository.find_by_email(email)
 
         if user and check_password_hash(
             user["password_hash"], password
